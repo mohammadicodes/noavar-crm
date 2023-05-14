@@ -1,0 +1,106 @@
+<?php
+namespace App\Repositories\Ticket;
+
+use App\Queries\Ticket\TicketQuery;
+use Illuminate\Support\Str;
+
+class TicketRepository
+{
+    
+    private $TicketQuery;
+    public $Intermediary;
+
+    public function __construct(TicketQuery $TicketQuery)
+    {
+        $this->TicketQuery = $TicketQuery;
+    }
+
+    public function all()
+    {
+        return $this->TicketQuery->all();
+    }
+
+    public function findById($id)
+    {
+        return $this->TicketQuery->findById($id);
+    }
+    
+    public function makeNull(){
+        return $this->TicketQuery->makeNull();
+    }
+    
+    public function getTicket( $tid ) {
+	    if($tid != 0) { // Todo: fix notice
+	        $Ticket = $this->findById($tid);
+	        $result = $Ticket->toArray();
+    		
+    		$UserRepository = app(\App\Repositories\UserRepository::class);
+    		$user   = $UserRepository->setNewUser($Ticket->user);
+    		$result['name'] = $user->getUserFirstName() . ' ' . $user->getUserLastName();
+	    } else {
+	        $result = $this->makeNull()->toArray();
+	    }
+		
+		return $result;
+	}
+	
+	public function closeTicket( $tid ) {
+	    $ticket = $this->findById($tid);
+        $state = $ticket->state;
+        
+        $TicketUpdateCommand = hydrate(new \App\Commands\TicketUpdateCommand(), $ticket);
+        \App\Handlers\TicketCommandHandler::ticketClose($TicketUpdateCommand);
+        
+    	$ticketStateUpdateCommand = hydrate(new \App\Commands\Ticket\ticketStateUpdateCommand(), $state);
+    	$completedStates = \App\Handlers\ticketStateCommandHandler::completedStates($ticketStateUpdateCommand);
+    	
+    	$get_params = [];
+    	
+    // 	if ($completedStates)
+    	    $get_params['Msg'] = 'G_128';
+    // 	else 
+    // 	    $get_params['Msg'] = 'R_108';
+    	
+    	return redirect()->away('./?'. http_build_query($get_params))->send();
+    }
+    
+    public function getCustomState( $tid ) {
+	    $ticket = $this->findById($tid);
+    	return $ticket->custom_category_states;
+    }
+    
+    public function countTickets($userId)
+    {
+        return $this->TicketQuery->countTickets($userId);
+    }
+    
+    public function getTickets($userId, $offset, $limit)
+    {
+        return $this->TicketQuery->getTickets($userId, $offset, $limit);
+    }
+    
+    public function getAssignTicketsToUserByTicketId($ticket_id, $userId)
+    {
+        $AssignTicketsToUser = $this->TicketQuery->getAssignTicketsToUserByTicketId($ticket_id);
+        
+        return $AssignTicketsToUser->where('user_id', $userId);
+    }
+    
+    public function getAllTickets(){
+        return \DB::table('ti_ticket')
+            ->join('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
+            ->join(\DB::raw('fef_users'), 'ti_ticket.user_id', '=', \DB::raw('fef_users.id'))
+            ->join('ti_ticket_state', 'ti_ticket.id', '=', 'ti_ticket_state.ticket_id')
+            ->join('ti_state as state_c', 'ti_ticket_state.completed_state_id', '=', 'state_c.id')
+            ->join('ti_state as state_n', 'ti_ticket_state.next_state', '=', 'state_n.id')
+            ->select('ti_ticket.user_id', 'ti_category.title as category', 'ti_ticket.id', 'ti_category.id AS cid', 'ti_ticket.date as sdate',
+                'ti_ticket.tell', 'ti_ticket.title as answer', 'ti_ticket.ticket_priority', 'ti_ticket.closed', 'ti_ticket.course',
+                'state_n.title as state', 'state_c.title')
+            ->where('deleted', '=', 0)
+            ->orderBy('ti_ticket.id', 'DESC')
+            ->orderBy('ti_ticket.closed', 'ASC')
+            ->get();
+    }
+    
+}
+
