@@ -67,15 +67,13 @@ function hydrate($object, $attributes)
             if (property_exists($object, $key))
                 $object->{$key} = $value;
 
-
     return $object;
 }
 
 function arrayWithoutNull($array)
 {
     return array_filter((array) $array, function ($value) {
-        return $value !== null;
-    });
+        return $value !== null; });
 }
 
 function convertFaNumToEn($number)
