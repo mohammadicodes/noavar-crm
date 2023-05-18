@@ -1,86 +1,99 @@
 <?php
-function check_overlap($arr1, $arr2) {
+function check_overlap($arr1, $arr2)
+{
     return count(array_intersect($arr1, $arr2)) > 0;
 }
 
-function get_route($routeName) {
+function get_route($routeName)
+{
     $url = url(route($routeName));
     $path = parse_url($url, PHP_URL_PATH);
     $name = basename($path);
-    return env('APP_URL') .'/'. $name;
+    return env('APP_URL') . '/' . $name;
 }
 
-function arrayToSession($arr) {
-    foreach($arr as $key => $val) $_SESSION[$key] = $val;
+function arrayToSession($arr)
+{
+    foreach ($arr as $key => $val)
+        $_SESSION[$key] = $val;
 }
 
-function pdd() {
+function pdd()
+{
     $args = func_get_args();
-    foreach ($args as $arg) dump($arg);
-    
+    foreach ($args as $arg)
+        dump($arg);
+
     $trace = debug_backtrace()[0];
     $file = $trace['file'];
     $line = $trace['line'];
-    
+
     dd("$file:$line");
 }
 
-function gotoPdd($dir = 'pdd.txt') {
+function gotoPdd($dir = 'pdd.txt')
+{
     ob_start();
-    
+
     $args = func_get_args();
-    foreach ($args as $arg) var_dump($arg);
-    
+    foreach ($args as $arg)
+        var_dump($arg);
+
     $trace = debug_backtrace()[0];
     $file = $trace['file'];
     $line = $trace['line'];
-    
-    echo("$file:$line");
-    
+
+    echo ("$file:$line");
+
     $result = ob_get_clean();
 
-    file_put_contents($dir , $result);
+    file_put_contents($dir, $result);
     exit;
 }
 
-function getRunFile() {
+function getRunFile()
+{
     $trace = debug_backtrace();
     return basename(end($trace)['file']);
 }
 
 function hydrate($object, $attributes)
 {
-    if ($attributes instanceof Illuminate\Database\Eloquent\Model) 
+    if ($attributes instanceof Illuminate\Database\Eloquent\Model)
         $attributes = $attributes->toArray();
-        
-    foreach ($attributes as $key => $value) 
-        if (property_exists($object, $key)) 
-            $object->{$key} = $value;
-            
+
+    if (is_array($attributes))
+        foreach ($attributes as $key => $value)
+            if (property_exists($object, $key))
+                $object->{$key} = $value;
+
     return $object;
 }
 
-function arrayWithoutNull($array){
+function arrayWithoutNull($array)
+{
     return array_filter((array) $array, function ($value) {
-        return $value !== null;
-    });
+        return $value !== null; });
 }
 
 function convertFaNumToEn($number)
 {
-    $persianDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
-    $englishDigits = ['0','1','2','3','4','5','6','7','8','9'];
+    $persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    $englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
     return str_replace($persianDigits, $englishDigits, $number);
 }
 
-function getAllRecords($table) {
+function getAllRecords($table)
+{
     return \DB::table($table)->get();
 }
 
-function getRecords($table, $field, $value) {
+function getRecords($table, $field, $value)
+{
     return \DB::table($table)->where($field, $value)->get();
 }
 
-function getRecord($table, $field, $value) {
+function getRecord($table, $field, $value)
+{
     return \DB::table($table)->where($field, $value)->first();
 }
