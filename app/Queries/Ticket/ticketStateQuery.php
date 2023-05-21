@@ -14,9 +14,13 @@ class ticketStateQuery
     {
         return ticketState::find($id);
     }
-    
-    public function findByTicketId($id)
+
+    public function findByTicketId($id, $justFirst = true)
     {
-        return ticketState::where('ticket_id', $id)->first();
+        if ($justFirst) {
+            return ticketState::where('ticket_id', $id)->first();
+        } else {
+            return ticketState::where('ticket_id', $id)->get();
+        }
     }
 }
