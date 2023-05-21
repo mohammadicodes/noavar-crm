@@ -1,0 +1,41 @@
+[33mcommit cc758ac7bf1ed652625d30016306e19a597c2109[m[33m ([m[1;36mHEAD -> [m[1;32mfixedBugGetMyDepartment[m[33m, [m[1;31morigin/newConsoleCommand[m[33m, [m[1;31morigin/fixedBugGetMyDepartment[m[33m, [m[1;32mnewConsoleCommand[m[33m, [m[1;32mfixedBugGetMyDepartments[m[33m)[m
+Author: Mohammad Reza Taheri <php4@noavarpub.com>
+Date:   Thu May 18 11:28:49 2023 +0330
+
+    [FEATURE] - add new Console Command
+
+[33mcommit d285d311521996db68bd8b7106b2173006b6b219[m[33m ([m[1;31morigin/add3FunctionsToResponseTicket[m[33m, [m[1;32madd3FunctionsToResponseTicket[m[33m)[m
+Author: Mohammad Reza Taheri <php4@noavarpub.com>
+Date:   Thu May 18 09:41:54 2023 +0330
+
+    [BUGFIX] - app/helpers.php - hydrate function
+
+[33mcommit 4f498a4b9a6b0a96e4a876b9e0eeb2b4d4bb1826[m
+Author: Mohammad Reza Taheri <php4@noavarpub.com>
+Date:   Wed May 17 14:14:25 2023 +0330
+
+    [FEATURE] add 3 Function to Queries and Repositories for Ticket\Response
+
+[33mcommit e45247e523b9e0fd492004db7245d66ec787e29b[m[33m ([m[1;31morigin/newDesign[m[33m, [m[1;32mnewDesign[m[33m)[m
+Author: Mohammad Reza Taheri <php4@noavarpub.com>
+Date:   Mon May 15 14:52:15 2023 +0330
+
+    new file
+
+[33mcommit 9fa9f2c709e294b7713b67bc736f43075e5dee12[m[33m ([m[1;32mdev[m[33m)[m
+Author: Mohammad Reza Taheri <php4@noavarpub.com>
+Date:   Mon May 15 14:41:02 2023 +0330
+
+    edit .env.template
+
+[33mcommit d9bc54f18a96821d02381f2898873d33e2baec0e[m[33m ([m[1;32mmaster[m[33m)[m
+Author: AliSoleimani <php1@noavarpub.com>
+Date:   Mon May 15 12:27:35 2023 +0330
+
+    adding .env.template for using by developers
+
+[33mcommit 17e86cb75f242c48ac29c13e33e84bcde31d411d[m
+Author: NoavarCTO <admin@example.com>
+Date:   Sun May 14 15:20:01 2023 +0330
+
+    Initial commit

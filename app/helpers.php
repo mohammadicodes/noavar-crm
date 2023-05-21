@@ -73,7 +73,8 @@ function hydrate($object, $attributes)
 function arrayWithoutNull($array)
 {
     return array_filter((array) $array, function ($value) {
-        return $value !== null; });
+        return $value !== null;
+    });
 }
 
 function convertFaNumToEn($number)
@@ -96,4 +97,11 @@ function getRecords($table, $field, $value)
 function getRecord($table, $field, $value)
 {
     return \DB::table($table)->where($field, $value)->first();
+}
+
+function arrayObjectsToArrays($array)
+{
+    return array_map(function ($object) {
+        return (array) $object;
+    }, $array);
 }
