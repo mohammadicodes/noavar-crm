@@ -109,11 +109,11 @@ class UserRepository
 
     public function generateSession($callback = null)
     {
-        if (!env('APP_DEBUG'))
+        if (env('APP_ENV') != 'local')
             if (!$this->Intermediary->checkLogin())
                 return redirect()->away($this->Intermediary->getLoginLink())->send();
 
-        $userID = !env('APP_DEBUG') ? $this->Intermediary->UserId : 20883;
+        $userID = env('APP_ENV') != 'local' ? $this->Intermediary->UserId : 20883;
 
         $user = $this->findById($userID);
         $this->setNewUser($user);
