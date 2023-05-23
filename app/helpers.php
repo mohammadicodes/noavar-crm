@@ -112,3 +112,8 @@ function arrayObjectsToArrays($array)
         return (array) $object;
     }, $array);
 }
+
+function checkAdmin(){
+    $UserRepository = app(App\Repositories\UserRepository::class);
+    return $UserRepository->checkUserHasAccessTo('administrator', false, $_SESSION['UID']);
+}

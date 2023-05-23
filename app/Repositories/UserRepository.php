@@ -65,7 +65,7 @@ class UserRepository
         $user = $this->findById($userID);
         $capabilities = $this->get_capabilities($user, true);
 
-        if (!check_overlap(array_keys($capabilities), $abilities_input)) {
+        if (!check_overlap(array_keys($capabilities), (array) $abilities_input)) {
             return false; //\abort(403)
         }
 
