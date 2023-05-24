@@ -15,6 +15,7 @@ class Ticket extends Model
     protected $fillable = [
         'id',
         'user_id',
+        'to_user_id',
         'category_id',
         'name',
         'course',

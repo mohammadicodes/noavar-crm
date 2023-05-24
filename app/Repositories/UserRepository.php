@@ -62,12 +62,18 @@ class UserRepository
             $userID = $this->Intermediary->UserId;
         }
 
-        $user = $this->findById($userID);
-        $capabilities = $this->get_capabilities($user, true);
 
-        if (!check_overlap(array_keys($capabilities), (array) $abilities_input)) {
-            return false; //\abort(403)
-        }
+
+        $user = $this->findById($userID);
+        $capabilities = array_map(
+            function ($item) {
+                return removeWordWithSuffix($item, '33');
+            },
+            array_keys($this->get_capabilities($user, true))
+        );
+
+        if (!check_overlap($capabilities, (array) $abilities_input))
+            return false;
 
         return true;
     }
