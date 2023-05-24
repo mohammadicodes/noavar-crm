@@ -101,6 +101,14 @@ class TicketRepository
             ->orderBy('ti_ticket.closed', 'ASC')
             ->get();
     }
+
+    public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids) {
+        return $this->TicketQuery->countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids);
+    }
+
+    public function GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage) {
+        return $this->TicketQuery->GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage);
+    }
     
 }
 

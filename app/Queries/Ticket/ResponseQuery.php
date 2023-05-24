@@ -15,7 +15,7 @@ class ResponseQuery
         return Response::find($id);
     }
 
-    public function countResponses($my_dept, $closed)
+    public function countResponses($department_id, $closed)
     {
         return \DB::table('ti_response')
             ->join('ti_state', 'ti_response.to_state', '=', 'ti_state.id')
@@ -28,7 +28,7 @@ class ResponseQuery
             ->join('ti_state as ti_state2', 'ti_state2.id', '=', 'ti_response2.to_state')
             ->join('ti_assign_tickets_to_user as assign2user', 'assign2user.ticket_id', '=', 'ti_ticket.id')
             ->where('ti_ticket.closed', '=', $closed)
-            ->where('ti_state2.department_id', '=', $my_dept)
+            ->whereIn('ti_state2.department_id', $department_id)
             ->groupBy('ti_response.ticket_id')
             ->count();
     }
@@ -83,8 +83,8 @@ class ResponseQuery
             INNER JOIN ti_response as ti_response2 ON ti_response2.id = (select respToSelect.id from ti_response as respToSelect where respToSelect.ticket_id = ti_ticket.id ORDER BY respToSelect.id DESC limit 1 )
             INNER JOIN ti_state as ti_state2  ON ti_state2.id = ti_response2.to_state 
             WHERE ti_ticket.closed = ? AND
-                ti_state2.department_id =  ? 
-            group by ti_response.ticket_id order by ti_ticket.id desc limit ?,? ", [$isClosed, $department_id, $fromLimit, $perPage]);
+                ti_state2.department_id IN (?) 
+            group by ti_response.ticket_id order by ti_ticket.id desc limit ?,? ", [$isClosed, join(',', (array) $department_id), $fromLimit, $perPage]);
     }
 
     public function GetRefferedTickets($department_id) {
@@ -111,7 +111,7 @@ class ResponseQuery
                                     INNER JOIN ti_ticket ON ti_response.ticket_id = ti_ticket.id
                                     INNER JOIN ti_category ON ti_ticket.category_id = ti_category.id
                                     WHERE
-                                        ti_state.department_id = ?
-                                     group by ti_response.ticket_id", [$department_id]);
+                                        ti_state.department_id IN(?)
+                                     group by ti_response.ticket_id", [join(',', (array) $department_id)]);
     }
 }

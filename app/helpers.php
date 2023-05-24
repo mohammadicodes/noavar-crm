@@ -113,15 +113,16 @@ function arrayObjectsToArrays($array)
     }, $array);
 }
 
-function checkAdmin(){
+function checkAdmin()
+{
     $UserRepository = app(App\Repositories\UserRepository::class);
-    return $UserRepository->checkUserHasAccessTo(['administrator', 'noavar', 'teacher', 'writer'], false, $_SESSION['UID']);
+    return $UserRepository->checkUserHasAccessTo(['ticket_administrator'], false, $_SESSION['UID']);
 }
 
-function removeWordWithSuffix($word, $suffix) {
-    if (substr($word, -strlen($suffix)) === $suffix) {
+function removeWordWithSuffix($word, $suffix)
+{
+    if (substr($word, -strlen($suffix)) === $suffix)
         return substr($word, 0, -strlen($suffix));
-    } else {
-        return $word;
-    }
+
+    return $word;
 }
