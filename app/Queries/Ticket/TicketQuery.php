@@ -20,8 +20,12 @@ class TicketQuery
         return new Ticket();
     }
 
-    public function countTickets($userId)
+    public function countTickets($userId, $closed = 0, $q = '')
     {
+        $user_ids = [];
+        if ($q != '') {
+            $user_ids = \DB::table('fef_users')->select("id")->where('user_login', 'LIKE', '%' . $q . '%')->pluck('id');
+        }
         return \DB::table('ti_ticket')
             ->select(\DB::raw('count(ti_ticket.id) as total'))
             ->join('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
@@ -29,11 +33,27 @@ class TicketQuery
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->where('ti_ticket.user_id', '=', $userId)
             ->where('ti_ticket.deleted', '=', '0')
+            ->where('ti_ticket.closed', $closed)
+            ->where(function ($query) use ($q, $user_ids) {
+                if ($q != '') {
+                    $query->where('ti_ticket.id', $q);
+
+                    $query->orWhere('ti_ticket.user_id', $q);
+                    $query->orWhere('ti_ticket.to_user_id', $q);
+
+                    $query->orWhereIn('ti_ticket.user_id', $user_ids);
+                    $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
+                }
+            })
             ->first()->total;
     }
 
-    public function getTickets($userId, $offset, $limit)
+    public function getTickets($userId, $offset, $limit, $closed = 0, $q = '')
     {
+        $user_ids = [];
+        if ($q != '') {
+            $user_ids = \DB::table('fef_users')->select("id")->where('user_login', 'LIKE', '%' . $q . '%')->pluck('id');
+        }
         return \DB::table('ti_ticket')
             ->select(
                 'ti_ticket.title',
@@ -53,9 +73,20 @@ class TicketQuery
             ->join('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
-            ->where('ti_ticket.user_id', '=', $userId)
-            ->where('ti_ticket.deleted', '=', '0')
-            ->orderBy('ti_ticket.closed')
+            ->where('ti_ticket.user_id', $userId)
+            ->where('ti_ticket.deleted', '0')
+            ->where('ti_ticket.closed', $closed)
+            ->where(function ($query) use ($q, $user_ids) {
+                if ($q != '') {
+                    $query->where('ti_ticket.id', $q);
+
+                    $query->orWhere('ti_ticket.user_id', $q);
+                    $query->orWhere('ti_ticket.to_user_id', $q);
+
+                    $query->orWhereIn('ti_ticket.user_id', $user_ids);
+                    $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
+                }
+            })
             ->orderBy('ti_ticket.id', 'desc')
             ->offset($offset)
             ->limit($limit)
@@ -67,45 +98,105 @@ class TicketQuery
         return Ticket::find($ticket_id)->assignTicketsToUser;
     }
 
-    public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids)
+    public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $closed, $q = '')
     {
+        $user_ids = [];
+        if ($q != '') {
+            $user_ids = \DB::table('fef_users')->select("id")->where('user_login', 'LIKE', '%' . $q . '%')->pluck('id');
+        }
         $myTicket = \DB::table('ti_ticket')
             ->select('ti_ticket.id')
             ->where(function ($query) use ($user_id) {
                 $query->where('ti_ticket.user_id', $user_id);
                 $query->orWhere('ti_ticket.to_user_id', $user_id);
             })
-            ->where('ti_ticket.deleted', '=', '0');
+            ->where(function ($query) use ($q, $user_ids) {
+                if ($q != '') {
+                    $query->where('ti_ticket.id', $q);
+
+                    $query->orWhere('ti_ticket.user_id', $q);
+                    $query->orWhere('ti_ticket.to_user_id', $q);
+
+                    $query->orWhereIn('ti_ticket.user_id', $user_ids);
+                    $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
+                }
+            })
+            ->where('ti_ticket.deleted', '=', '0')
+            ->where('ti_ticket.closed', '=', $closed);
+
+
+
+
 
         $MyTicketsAndMyDepartmentTicket = \DB::table('ti_ticket')
             ->select('ti_ticket.id')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->whereIn('ti_state.department_id', $department_ids)
+            ->where(function ($query) use ($q, $user_ids) {
+                if ($q != '') {
+                    $query->where('ti_ticket.id', $q);
+
+                    $query->orWhere('ti_ticket.user_id', $q);
+                    $query->orWhere('ti_ticket.to_user_id', $q);
+
+                    $query->orWhereIn('ti_ticket.user_id', $user_ids);
+                    $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
+                }
+            })
             ->where('ti_ticket.deleted', '=', '0')
+            ->where('ti_ticket.closed', '=', $closed)
             ->union($myTicket)
             ->orderBy('id', 'desc')
             ->count();
 
-            return $MyTicketsAndMyDepartmentTicket;
+        return $MyTicketsAndMyDepartmentTicket;
     }
 
-    public function GetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $offset, $limit)
+    public function GetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $offset, $limit, $closed, $q = '')
     {
+        $user_ids = [];
+        if ($q != '') {
+            $user_ids = \DB::table('fef_users')->select("id")->where('user_login', 'LIKE', '%' . $q . '%')->pluck('id');
+        }
         $myTicket = \DB::table('ti_ticket')
             ->select('ti_ticket.id')
             ->where(function ($query) use ($user_id) {
                 $query->where('ti_ticket.user_id', $user_id);
                 $query->orWhere('ti_ticket.to_user_id', $user_id);
             })
-            ->where('ti_ticket.deleted', '=', '0');
+            ->where(function ($query) use ($q, $user_ids) {
+                if ($q != '') {
+                    $query->where('ti_ticket.id', $q);
+
+                    $query->orWhere('ti_ticket.user_id', $q);
+                    $query->orWhere('ti_ticket.to_user_id', $q);
+
+                    $query->orWhereIn('ti_ticket.user_id', $user_ids);
+                    $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
+                }
+            })
+            ->where('ti_ticket.deleted', '0')
+            ->where('ti_ticket.closed', $closed);
 
         $MyTicketsAndMyDepartmentTicket = \DB::table('ti_ticket')
             ->select('ti_ticket.id')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->whereIn('ti_state.department_id', $department_ids)
+            ->where(function ($query) use ($q, $user_ids) {
+                if ($q != '') {
+                    $query->where('ti_ticket.id', $q);
+
+                    $query->orWhere('ti_ticket.user_id', $q);
+                    $query->orWhere('ti_ticket.to_user_id', $q);
+
+                    $query->orWhereIn('ti_ticket.user_id', $user_ids);
+                    $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
+                }
+            })
             ->where('ti_ticket.deleted', '=', '0')
+            ->where('ti_ticket.closed', $closed)
             ->union($myTicket)
             ->orderBy('id', 'desc')
             ->offset($offset)
@@ -137,8 +228,8 @@ class TicketQuery
             ->orderBy('ti_ticket.id', 'desc')
             ->get();
 
-            // pdd($result, $offset, $limit);
+        // pdd($result, $offset, $limit);
 
-            return $result;
+        return $result;
     }
 }
