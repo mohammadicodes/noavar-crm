@@ -69,14 +69,14 @@ class TicketRepository
     	return $ticket->custom_category_states;
     }
     
-    public function countTickets($userId)
+    public function countTickets($userId, $closed, $q)
     {
-        return $this->TicketQuery->countTickets($userId);
+        return $this->TicketQuery->countTickets($userId, $closed, $q);
     }
     
-    public function getTickets($userId, $offset, $limit)
+    public function getTickets($userId, $offset, $limit, $closed, $q)
     {
-        return $this->TicketQuery->getTickets($userId, $offset, $limit);
+        return $this->TicketQuery->getTickets($userId, $offset, $limit, $closed, $q);
     }
     
     public function getAssignTicketsToUserByTicketId($ticket_id, $userId)
@@ -102,12 +102,12 @@ class TicketRepository
             ->get();
     }
 
-    public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids) {
-        return $this->TicketQuery->countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids);
+    public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $closed, $q) {
+        return $this->TicketQuery->countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $closed, $q);
     }
 
-    public function GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage) {
-        return $this->TicketQuery->GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage);
+    public function GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage, $closed, $q) {
+        return $this->TicketQuery->GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage, $closed, $q);
     }
     
 }
