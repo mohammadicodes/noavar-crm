@@ -210,6 +210,7 @@ class TicketQuery
             ->limit($limit)
             ->get()->pluck('id')->toArray();
 
+
             
         $result = \DB::table('ti_ticket')
             ->select(
