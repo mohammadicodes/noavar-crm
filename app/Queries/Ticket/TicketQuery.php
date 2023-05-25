@@ -184,6 +184,7 @@ class TicketQuery
             ->where('ti_ticket.deleted', '0')
             ->where('ti_ticket.closed', $closed);
 
+            
         $MyTicketsAndMyDepartmentTicket = \DB::table('ti_ticket')
             ->select('ti_ticket.id')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
