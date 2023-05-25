@@ -37,6 +37,7 @@ class TicketQuery
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
+                    $query->orWhere('ti_ticket.title', 'LIKE', '%' . $q . '%');
 
                     $query->orWhere('ti_ticket.user_id', $q);
                     $query->orWhere('ti_ticket.to_user_id', $q);
@@ -79,6 +80,7 @@ class TicketQuery
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
+                    $query->orWhere('ti_ticket.title', 'LIKE', '%' . $q . '%');
 
                     $query->orWhere('ti_ticket.user_id', $q);
                     $query->orWhere('ti_ticket.to_user_id', $q);
@@ -113,6 +115,7 @@ class TicketQuery
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
+                    $query->orWhere('ti_ticket.title', 'LIKE', '%' . $q . '%');
 
                     $query->orWhere('ti_ticket.user_id', $q);
                     $query->orWhere('ti_ticket.to_user_id', $q);
@@ -136,6 +139,7 @@ class TicketQuery
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
+                    $query->orWhere('ti_ticket.title', 'LIKE', '%' . $q . '%');
 
                     $query->orWhere('ti_ticket.user_id', $q);
                     $query->orWhere('ti_ticket.to_user_id', $q);
@@ -168,6 +172,7 @@ class TicketQuery
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
+                    $query->orWhere('ti_ticket.title', 'LIKE', '%' . $q . '%');
 
                     $query->orWhere('ti_ticket.user_id', $q);
                     $query->orWhere('ti_ticket.to_user_id', $q);
@@ -187,6 +192,7 @@ class TicketQuery
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
+                    $query->orWhere('ti_ticket.title', 'LIKE', '%' . $q . '%');
 
                     $query->orWhere('ti_ticket.user_id', $q);
                     $query->orWhere('ti_ticket.to_user_id', $q);
