@@ -119,7 +119,7 @@ class UserRepository
             if (!$this->Intermediary->checkLogin())
                 return redirect()->away($this->Intermediary->getLoginLink())->send();
 
-        $userID = env('APP_ENV') != 'local' ? $this->Intermediary->UserId : 20883;
+        $userID = env('APP_ENV') != 'local' ? $this->Intermediary->UserId : 18887;
 
         $user = $this->findById($userID);
         $this->setNewUser($user);
