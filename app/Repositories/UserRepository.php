@@ -62,8 +62,6 @@ class UserRepository
             $userID = $this->Intermediary->UserId;
         }
 
-
-
         $user = $this->findById($userID);
         $capabilities = array_map(
             function ($item) {
