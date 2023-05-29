@@ -20,6 +20,6 @@ class FaqQuery
 
     public function findByQuestion($q)
     {
-        return Faq::where('question', $q)->get();
+        return Faq::where('question', 'LIKE', '%' . $q . '%')->get();
     }
 }
