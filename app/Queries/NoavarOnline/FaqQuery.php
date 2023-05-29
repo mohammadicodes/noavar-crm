@@ -30,6 +30,6 @@ class FaqQuery
 
     public function findByQuestionAndAnswer($q)
     {
-        return Faq::where('question', 'LIKE', '%' . $q . '%')->where('answer', 'LIKE', '%' . $q . '%')->get();
+        return Faq::where('question', 'LIKE', '%' . $q . '%')->orWhere('answer', 'LIKE', '%' . $q . '%')->get();
     }
 }
