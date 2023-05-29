@@ -26,4 +26,14 @@ Class FaqRepository
     {
         return $this->FaqQuery->findByQuestion($q);
     }
+
+    public function findByAnswer($q)
+    {
+        return $this->FaqQuery->findByAnswer($q);
+    }
+
+    public function findByQuestionAndAnswer($q)
+    {
+        return $this->FaqQuery->findByQuestionAndAnswer($q);
+    }
 }

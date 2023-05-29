@@ -22,4 +22,14 @@ class FaqQuery
     {
         return Faq::where('question', 'LIKE', '%' . $q . '%')->get();
     }
+
+    public function findByAnswer($q)
+    {
+        return Faq::where('answer', 'LIKE', '%' . $q . '%')->get();
+    }
+
+    public function findByQuestionAndAnswer($q)
+    {
+        return Faq::where('question', 'LIKE', '%' . $q . '%')->where('answer', 'LIKE', '%' . $q . '%')->get();
+    }
 }
