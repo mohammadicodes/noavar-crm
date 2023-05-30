@@ -7,7 +7,7 @@ class DepartmentQuery
 {
     public function all()
     {
-        return Department::all();
+        return Department::ticket()->get();
     }
 
     public function findById($id)
@@ -26,4 +26,5 @@ class DepartmentQuery
         if(is_array($id)) $id = min($id);
         return $this->findById($id)->title ?? '';
     }
+    
 }
