@@ -625,7 +625,7 @@ class Jdf
         return ($mod === '') ? $array : implode($mod, $array);
     }
 
-    public function gregorian_to_jalali($gy, $gm, $gd, $mod = '')
+    public function gregorian_to_jalali($gy, $gm, $gd, $mod = '/')
     {
         list($gy, $gm, $gd) = explode('_', $this->tr_num($gy . '_' . $gm . '_' . $gd)); /* <= Extra :اين سطر ، جزء تابع اصلي نيست */
         $g_d_m = array(0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334);
@@ -646,7 +646,7 @@ class Jdf
             $jm = 7 + (int) (($days - 186) / 30);
             $jd = 1 + (($days - 186) % 30);
         }
-        return ($mod == '') ? array($jy, $jm, $jd) : $jy . $mod . $jm . $mod . $jd;
+        return ($mod == null) ? array($jy, $jm, $jd) : $jy . $mod . $jm . $mod . $jd;
     }
 
     public function jalali_to_gregorian($jy, $jm, $jd, $mod = '')

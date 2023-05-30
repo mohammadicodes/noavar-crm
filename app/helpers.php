@@ -113,12 +113,6 @@ function arrayObjectsToArrays($array)
     }, $array);
 }
 
-function checkAdmin()
-{
-    $UserRepository = app(App\Repositories\UserRepository::class);
-    return $UserRepository->checkUserHasAccessTo(['ticket_administrator'], false, $_SESSION['UID']);
-}
-
 function removeWordWithSuffix($word, $suffix)
 {
     if (substr($word, -strlen($suffix)) === $suffix)
