@@ -208,4 +208,8 @@ class TicketQuery
         return $result;
     }
 
+    public function countOpenTicket($user_id) {
+        return Ticket::where('user_id', $user_id)->where('closed', 0)->count();
+    }
+
 }
