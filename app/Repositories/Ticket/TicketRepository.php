@@ -109,6 +109,9 @@ class TicketRepository
     public function GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage, $closed, $q) {
         return $this->TicketQuery->GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage, $closed, $q);
     }
+
+    public function countOpenTicket($user_id) {
+        return $this->TicketQuery->countOpenTicket($user_id);
+    }
     
 }
-
