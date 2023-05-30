@@ -135,7 +135,7 @@ class TicketQuery
                 $this->_searchByTicketQuery($query, $q, $user_ids);
             })
             ->where('ti_ticket.deleted', '0')
-            ->where('ti_ticket.closed', $closed);
+            ->whereIn('ti_ticket.closed', $closed);
     }
 
     private function _getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $closed)
@@ -149,7 +149,7 @@ class TicketQuery
                 $this->_searchByTicketQuery($query, $q, $user_ids);
             })
             ->where('ti_ticket.deleted', '0')
-            ->where('ti_ticket.closed', $closed);
+            ->whereIn('ti_ticket.closed', $closed);
     }
 
     public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $closed, $q = '')
