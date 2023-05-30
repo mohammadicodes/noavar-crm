@@ -36,4 +36,8 @@ Class FaqRepository
     {
         return $this->FaqQuery->findByQuestionAndAnswer($q);
     }
+
+    public function regexpByQuestionAndAnswer($q){
+        return $this->FaqQuery->regexpByQuestionAndAnswer($q);
+    }
 }

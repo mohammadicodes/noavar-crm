@@ -32,4 +32,9 @@ class FaqQuery
     {
         return Faq::where('question', 'LIKE', '%' . $q . '%')->orWhere('answer', 'LIKE', '%' . $q . '%')->get();
     }
+
+    public function regexpByQuestionAndAnswer($q)
+    {
+        return Faq::where('question', 'REGEXP', $q)->orWhere('answer', 'REGEXP', $q)->get();
+    }
 }
