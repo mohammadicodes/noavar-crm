@@ -2,25 +2,26 @@
 
 namespace App\Handlers\Ticket;
 use App\Models\Ticket\ticketState;
-use App\Commands\Ticket\ticketStateCommand;
+use App\Commands\Ticket\ticketStateCreateCommand;
+use App\Commands\Ticket\ticketStateUpdateCommand;
+use App\Commands\Ticket\ticketStateDeleteCommand;
 
 Class ticketStateHandler
 {
 
-
-    public static function create(ticketStateCommand $command) {
+    public static function create(ticketStateCreateCommand $command) {
         $ticketState = new ticketState();
         $ticketState->fill(arrayWithoutNull((array) $command));
         return $ticketState->save();
     }
     
-    public static function update(ticketStateCommand $command) {
+    public static function update(ticketStateUpdateCommand $command) {
 		$ticketState = ticketState::find($command->id);
         $ticketState->fill(arrayWithoutNull((array) $command));
         return $ticketState->save();
 	}
 	
-	public static function delete(ticketStateCommand $command) {
+	public static function delete(ticketStateDeleteCommand $command) {
         return ticketState::destroy($command->id);
     }
 }
