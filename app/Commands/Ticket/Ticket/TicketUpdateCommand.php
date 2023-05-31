@@ -4,6 +4,7 @@ namespace App\Commands;
 class TicketUpdateCommand {
     public $id;
     public $user_id;
+    public $to_user_id;
     public $category_id;
     public $name;
     public $course;

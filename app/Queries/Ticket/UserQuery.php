@@ -56,4 +56,9 @@ class UserQuery
             })
         ->first()->total;
     }
+
+    public function getUsersWithCursor()
+    {
+        return User::cursor();
+    }
 }

@@ -61,4 +61,28 @@ class UserRepository
     public function countUsers(){
         return $this->UserQuery->countUsers();
     }
+
+    public function getUsersIsForward()
+    {
+        $users = collect();
+        $getUsersWithCursor = $this->UserQuery->getUsersWithCursor();
+        foreach ($getUsersWithCursor as $key => $item) {
+            if($this->_isUserPermissionForward($item)){
+                $users->push($item);
+            }
+        }
+        return $users;
+    }
+
+    private function _isUserPermissionForward($user)
+    {
+        $department_id = (array) $user->department_id;
+		if (count($department_id) > 1)
+			return true;
+
+		if ($department_id[0] == 10)
+			return false;
+
+		return true;
+    }
 }
