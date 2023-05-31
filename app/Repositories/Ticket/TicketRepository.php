@@ -32,10 +32,10 @@ class TicketRepository
     public function getTicket( $tid ) {
 	    if($tid != 0) { // Todo: fix notice
 	        $Ticket = $this->findById($tid);
-	        $result = $Ticket->toArray();
-    		
+	        $result = collect($Ticket)->toArray();
+
     		$UserRepository = app(\App\Repositories\UserRepository::class);
-    		$user   = $UserRepository->setNewUser($Ticket->user);
+    		$user   = $UserRepository->setNewUserById($Ticket->user_id);
     		$result['name'] = $user->getUserFirstName() . ' ' . $user->getUserLastName();
 	    } else {
 	        $result = $this->makeNull()->toArray();

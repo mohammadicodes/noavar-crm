@@ -12,7 +12,20 @@ class TicketQuery
 
     public function findById($id)
     {
-        return Ticket::find($id);
+        return \DB::table('ti_ticket')
+        ->select(
+            'ti_department.title as category',
+            'ti_category.id as cid',
+            'ti_department.id as department_id',
+            'ti_state.title as state',
+            'ti_ticket.*'
+        )
+        ->leftJoin('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
+        ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
+        ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
+        ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
+        ->where('ti_ticket.id', $id)
+        ->first();
     }
 
     public function makeNull()
@@ -31,6 +44,7 @@ class TicketQuery
             ->join('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
+            ->join('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->where('ti_ticket.user_id', '=', $userId)
             ->where('ti_ticket.deleted', '=', '0')
             ->where('ti_ticket.closed', $closed)
@@ -60,8 +74,9 @@ class TicketQuery
                 'ti_ticket.title',
                 'ti_ticket.user_visited',
                 'ti_ticket.closed',
-                'ti_category.title as category',
+                'ti_department.title as category',
                 'ti_category.id as cid',
+                'ti_department.id as department_id',
                 'ti_ticket.course',
                 'ti_ticket_state.completed_state_id',
                 'ti_state.title as state',
@@ -74,6 +89,7 @@ class TicketQuery
             ->join('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
+            ->join('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->where('ti_ticket.user_id', $userId)
             ->where('ti_ticket.deleted', '0')
             ->where('ti_ticket.closed', $closed)
@@ -187,7 +203,7 @@ class TicketQuery
                 'ti_ticket.title',
                 'ti_ticket.user_visited',
                 'ti_ticket.closed',
-                'ti_category.title as category',
+                'ti_department.title as category',
                 'ti_category.id as cid',
                 'ti_ticket.course',
                 'ti_ticket_state.completed_state_id',
@@ -201,6 +217,7 @@ class TicketQuery
             ->leftJoin('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
+            ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
             ->orderBy('ti_ticket.id', 'desc')
             ->get();
@@ -208,7 +225,8 @@ class TicketQuery
         return $result;
     }
 
-    public function countOpenTicket($user_id) {
+    public function countOpenTicket($user_id)
+    {
         return Ticket::where('user_id', $user_id)->where('closed', 0)->count();
     }
 
