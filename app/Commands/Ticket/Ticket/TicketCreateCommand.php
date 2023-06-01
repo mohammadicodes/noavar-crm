@@ -22,4 +22,5 @@ class TicketCreateCommand
     public $operator_editing;
     public $ticket_type;
     public $ticket_priority;
+    public $ticket_status;
 }
