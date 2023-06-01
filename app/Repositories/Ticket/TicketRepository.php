@@ -37,6 +37,7 @@ class TicketRepository
     		$UserRepository = app(\App\Repositories\UserRepository::class);
     		$user   = $UserRepository->setNewUserById($Ticket->user_id);
     		$result['name'] = $user->getUserFirstName() . ' ' . $user->getUserLastName();
+    		$result['user_mobile'] = $user->getUserMobile();
 	    } else {
 	        $result = $this->makeNull()->toArray();
 	    }

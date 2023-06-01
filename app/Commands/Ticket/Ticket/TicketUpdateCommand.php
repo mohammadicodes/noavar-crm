@@ -22,8 +22,5 @@ class TicketUpdateCommand {
     public $operator_editing;
     public $ticket_type;
     public $ticket_priority;
-
-    public function __construct() {
-        
-    }
+    public $ticket_status;
 }
