@@ -70,4 +70,5 @@ class UserQuery
             $query->where('meta_value', 'NOT LIKE', 'a:1:{s:8:"customer";b:1;}');
         })->get();
     }
+    
 }
