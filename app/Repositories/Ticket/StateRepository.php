@@ -26,7 +26,7 @@ class StateRepository
     
     public function getStateTitle( $id ) {
 		$ticketState = $this->findById($id);
-		return $ticketState->title;
+		return $ticketState->title ?? '';
 	}
     
     public function getStateDepartment( $state_id ) {
