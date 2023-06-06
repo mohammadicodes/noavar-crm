@@ -31,7 +31,7 @@ class StateRepository
     
     public function getStateDepartment( $state_id ) {
         $ticketState = $this->findById($state_id);
-		return $ticketState->department_id;
+		return $ticketState->department_id ?? '';
 	}
 	
 	public function getStateIdByUserId($user_id) {
