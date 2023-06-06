@@ -35,4 +35,11 @@ class StateQuery
                       ->where('state.id', $id)
                       ->first();
     }
+
+    public function getStateByDepartments()
+    {
+        return State::whereHas('department', function($query){
+            $query->ticket();
+        })->get();
+    }
 }

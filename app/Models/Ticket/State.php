@@ -20,6 +20,6 @@ class State extends Model
     
     public function department()
     {
-        return $this->hasOne(\App\Models\Ticket\Department::class, 'department_id', 'id');
+        return $this->hasOne(\App\Models\Ticket\Department::class, 'id', 'department_id');
     }
 }

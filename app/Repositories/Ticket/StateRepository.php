@@ -47,4 +47,8 @@ class StateRepository
     public function findByDepartmentId($DepartmentId){
         return $this->StateQuery->findByDepartmentId($DepartmentId);
     }
+
+    public function getStateByDepartments(){
+        return $this->StateQuery->getStateByDepartments();
+    }
 }
