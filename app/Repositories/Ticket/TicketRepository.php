@@ -49,11 +49,14 @@ class TicketRepository
 	    $ticket = $this->findById($tid);
         $state = $ticket->state;
         
-        $TicketUpdateCommand = hydrate(new \App\Commands\TicketUpdateCommand(), $ticket);
+        $TicketUpdateCommand = new \App\Commands\TicketUpdateCommand();
+        $TicketUpdateCommand->id = $tid;
+        $TicketUpdateCommand->closed = 1;
+
         \App\Handlers\TicketCommandHandler::ticketClose($TicketUpdateCommand);
         
     	$ticketStateUpdateCommand = hydrate(new \App\Commands\Ticket\ticketStateUpdateCommand(), $state);
-    	$completedStates = \App\Handlers\ticketStateCommandHandler::completedStates($ticketStateUpdateCommand);
+    	\App\Handlers\ticketStateCommandHandler::completedStates($ticketStateUpdateCommand);
     	
     	$get_params = [];
     	
