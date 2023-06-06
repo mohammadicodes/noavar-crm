@@ -61,4 +61,13 @@ class UserQuery
     {
         return User::cursor();
     }
+
+    public function getUsersNotNormalUser()
+    {
+        return User::whereHas('userMeta', function ($query) {
+            $query->where('meta_key', 'LIKE', env('Prefix').'capabilities');
+            $query->where('meta_value', 'NOT LIKE', 'a:1:{s:10:"subscriber";b:1;}');
+            $query->where('meta_value', 'NOT LIKE', 'a:1:{s:8:"customer";b:1;}');
+        })->get();
+    }
 }
