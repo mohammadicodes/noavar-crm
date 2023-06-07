@@ -15,6 +15,7 @@ class Ticket extends Model
     protected $fillable = [
         'id',
         'user_id',
+        'to_user_id',
         'category_id',
         'name',
         'course',
@@ -31,7 +32,8 @@ class Ticket extends Model
         'last_edit_time',
         'operator_editing',
         'ticket_type',
-        'ticket_priority'
+        'ticket_priority',
+        'ticket_status'
     ];
     
     public function __construct(array $attributes = [])

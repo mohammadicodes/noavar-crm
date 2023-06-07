@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 
 class UserRepository
 {
-    
+
     private $UserQuery;
     public $Intermediary;
     public $User;
@@ -28,101 +28,119 @@ class UserRepository
     {
         return $this->UserQuery->findById($id);
     }
-    
-    public function setNewUserById($id){
+
+    public function setNewUserById($id)
+    {
         $user = $this->findById($id);
         return $this->setNewUser($user);
     }
-    
-    public function setNewUser($user){
+
+    public function setNewUser($user)
+    {
         $this->User = $user;
         $this->UserMeta = $user->meta();
-        
+
         return $this;
     }
 
     public function get_capabilities(\App\User $user, $unserialize = true)
     {
         $wp_capabilities = $this->UserQuery->get_capabilities($user);
-        if($wp_capabilities == '') return [];
+        if ($wp_capabilities == '')
+            return [];
         return $unserialize ? @unserialize($wp_capabilities) : $wp_capabilities;
     }
 
     public function checkUserHasAccessTo($abilities_input, $redirectIfHasNotAccess = true, $userID = null, $debug = false)
     {
         if (!isset($userID)) {
-            if ($redirectIfHasNotAccess && !$this->Intermediary->checkLogin()){
+            if ($redirectIfHasNotAccess && !$this->Intermediary->checkLogin()) {
                 return redirect()->away($this->Intermediary->getLoginLink())->send();
-            }
-            elseif (!$this->Intermediary->checkLogin())
+            } elseif (!$this->Intermediary->checkLogin())
                 return false;
 
             $userID = $this->Intermediary->UserId;
         }
 
         $user = $this->findById($userID);
-        $capabilities = $this->get_capabilities($user, true);
-        
-        if (!check_overlap(array_keys($capabilities), $abilities_input)){
-            return false; //\abort(403)
-        }
-        
+        $capabilities = array_map(
+            function ($item) {
+                return removeWordWithSuffix($item, '33');
+            },
+            array_keys($this->get_capabilities($user, true))
+        );
+
+        if (!check_overlap($capabilities, (array) $abilities_input))
+            return false;
+
         return true;
     }
-    
-    public function getUserMobile(){
+
+    public function getUserMobile()
+    {
         return (string) Str::of($this->User->user_login)->substr(11);
     }
-    
-    public function getUserEmail(){
+
+    public function getUserEmail()
+    {
         return $this->User->user_email;
     }
-    
-    public function getUserFirstName(){
+
+    public function getUserFirstName()
+    {
         return $this->UserMeta->where('meta_key', 'first_name')->first()->meta_value ?? '';
     }
-    
-    public function getUserLastName(){
+
+    public function getUserLastName()
+    {
         return $this->UserMeta->where('meta_key', 'last_name')->first()->meta_value ?? '';
     }
-    
-    public function getUserStatus(){
-        return 1;//(boolean) $this->User->user_status;
+
+    public function getUserStatus()
+    {
+        return 1; //(boolean) $this->User->user_status;
     }
-    
-    public function getFirstTypeIDInUserMeta(){
+
+    public function getFirstTypeIDInUserMeta()
+    {
         return $this->UserMeta->where('meta_key', 'type_id')->first()->meta_value ?? 2;
     }
-    
-    public function getFirstDepartmanIDInUserMeta(){
+
+    public function getFirstDepartmanIDInUserMeta()
+    {
         return $this->UserMeta->where('meta_key', 'department_id')->first()->meta_value ?? 10;
     }
-    
-    public function generateSession($callback = null) {
-        if (!$this->Intermediary->checkLogin()) 
-            return redirect()->away($this->Intermediary->getLoginLink())->send();
-        
-        $userID = $this->Intermediary->UserId;
+
+    public function generateSession($callback = null)
+    {
+        if (env('APP_ENV') != 'local')
+            if (!$this->Intermediary->checkLogin())
+                return redirect()->away($this->Intermediary->getLoginLink())->send();
+
+        $userID = env('APP_ENV') != 'local' ? $this->Intermediary->UserId : 18887;
+
         $user = $this->findById($userID);
         $this->setNewUser($user);
-        
+
         $UserRepository = app(\App\Repositories\Ticket\UserRepository::class);
         $userModel = $UserRepository->getUserModel($userID);
-        
-        if(isset($callback)) $callback($userModel);
-        
+
+        if (isset($callback))
+            $callback($userModel);
+
         arrayToSession($userModel);
     }
-    
-    public function generateAdminSession(){
-        $this->generateSession(function(&$model){
-            if($model['UID'] == 87834) {
+
+    public function generateAdminSession()
+    {
+        $this->generateSession(function (&$model) {
+            if ($model['UID'] == 87834) {
                 $model['Type'] = 'admin';
                 $model['Department'] = 1;
                 $model['DepartmentTitle'] = 'دسترسی کامل';
             }
-            
-            if($model['Type'] != 'admin')
+
+            if ($model['Type'] != 'admin')
                 return redirect()->away($this->Intermediary->getHomePageLink())->send();
         });
     }

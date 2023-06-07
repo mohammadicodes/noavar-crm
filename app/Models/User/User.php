@@ -4,6 +4,7 @@ namespace App;
 
 use Corcel\Model\User as Corcel;
 use App\UserMeta;
+
 class User extends Corcel
 {
     protected $connection = 'wordpress';
@@ -33,5 +34,10 @@ class User extends Corcel
     public function ticket()
     {
         return $this->hasMany(\App\Models\Ticket::class, 'user_id', 'ID');
+    }
+
+    public function userMeta()
+    {
+        return $this->hasMany(UserMeta::class, 'user_id', 'ID');
     }
 }

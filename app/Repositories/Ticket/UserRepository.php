@@ -61,4 +61,9 @@ class UserRepository
     public function countUsers(){
         return $this->UserQuery->countUsers();
     }
+
+    public function getUsersIsForward()
+    {
+        return $this->UserQuery->getUsersNotNormalUser();
+    }
 }

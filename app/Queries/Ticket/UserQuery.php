@@ -56,4 +56,18 @@ class UserQuery
             })
         ->first()->total;
     }
+
+    public function getUsersWithCursor()
+    {
+        return User::cursor();
+    }
+
+    public function getUsersNotNormalUser()
+    {
+        return User::whereHas('userMeta', function ($query) {
+            $query->where('meta_key', 'LIKE', env('Prefix').'capabilities');
+            $query->where('meta_value', 'REGEXP', 'noavar|administrator|teacher|moallef|ticket_forward');
+        })->get();
+    }
+
 }

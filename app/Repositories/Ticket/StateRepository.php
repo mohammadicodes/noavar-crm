@@ -26,12 +26,12 @@ class StateRepository
     
     public function getStateTitle( $id ) {
 		$ticketState = $this->findById($id);
-		return $ticketState->title;
+		return $ticketState->title ?? '';
 	}
     
     public function getStateDepartment( $state_id ) {
         $ticketState = $this->findById($state_id);
-		return $ticketState->department_id;
+		return $ticketState->department_id ?? '';
 	}
 	
 	public function getStateIdByUserId($user_id) {
@@ -46,5 +46,9 @@ class StateRepository
     
     public function findByDepartmentId($DepartmentId){
         return $this->StateQuery->findByDepartmentId($DepartmentId);
+    }
+
+    public function getStateByDepartments(){
+        return $this->StateQuery->getStateByDepartments();
     }
 }
