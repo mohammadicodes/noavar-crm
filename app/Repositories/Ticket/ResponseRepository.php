@@ -33,15 +33,4 @@ class ResponseRepository
     {
         return $this->ResponseQuery->getTicketResponses($ticket_id);
     }
-
-    public function getTicketsResponses($isClosed, $department_id, $fromLimit, $perPage)
-    {
-        return $this->ResponseQuery->getTicketsResponses($isClosed, $department_id, $fromLimit, $perPage);
-    }
-
-    public function GetRefferedTickets($department_id)
-    {
-        return $this->ResponseQuery->GetRefferedTickets($department_id);
-    }
-    
 }
