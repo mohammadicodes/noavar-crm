@@ -32,11 +32,12 @@ class TicketRepository
     public function getTicket( $tid ) {
 	    if($tid != 0) { // Todo: fix notice
 	        $Ticket = $this->findById($tid);
-	        $result = $Ticket->toArray();
-    		
+	        $result = collect($Ticket)->toArray();
+
     		$UserRepository = app(\App\Repositories\UserRepository::class);
-    		$user   = $UserRepository->setNewUser($Ticket->user);
+    		$user   = $UserRepository->setNewUserById($Ticket->user_id);
     		$result['name'] = $user->getUserFirstName() . ' ' . $user->getUserLastName();
+    		$result['user_mobile'] = $user->getUserMobile();
 	    } else {
 	        $result = $this->makeNull()->toArray();
 	    }
@@ -48,11 +49,14 @@ class TicketRepository
 	    $ticket = $this->findById($tid);
         $state = $ticket->state;
         
-        $TicketUpdateCommand = hydrate(new \App\Commands\TicketUpdateCommand(), $ticket);
+        $TicketUpdateCommand = new \App\Commands\TicketUpdateCommand();
+        $TicketUpdateCommand->id = $tid;
+        $TicketUpdateCommand->closed = 1;
+
         \App\Handlers\TicketCommandHandler::ticketClose($TicketUpdateCommand);
         
     	$ticketStateUpdateCommand = hydrate(new \App\Commands\Ticket\ticketStateUpdateCommand(), $state);
-    	$completedStates = \App\Handlers\ticketStateCommandHandler::completedStates($ticketStateUpdateCommand);
+    	\App\Handlers\ticketStateCommandHandler::completedStates($ticketStateUpdateCommand);
     	
     	$get_params = [];
     	
@@ -69,14 +73,14 @@ class TicketRepository
     	return $ticket->custom_category_states;
     }
     
-    public function countTickets($userId)
+    public function countTickets($userId, $closed, $q)
     {
-        return $this->TicketQuery->countTickets($userId);
+        return $this->TicketQuery->countTickets($userId, $closed, $q);
     }
     
-    public function getTickets($userId, $offset, $limit)
+    public function getTickets($userId, $offset, $limit, $closed, $q)
     {
-        return $this->TicketQuery->getTickets($userId, $offset, $limit);
+        return $this->TicketQuery->getTickets($userId, $offset, $limit, $closed, $q);
     }
     
     public function getAssignTicketsToUserByTicketId($ticket_id, $userId)
@@ -101,6 +105,17 @@ class TicketRepository
             ->orderBy('ti_ticket.closed', 'ASC')
             ->get();
     }
+
+    public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $closed, $q) {
+        return $this->TicketQuery->countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $closed, $q);
+    }
+
+    public function GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage, $closed, $q) {
+        return $this->TicketQuery->GetMyTicketsAndMyDepartmentTicket($userId, $department_ids, $offset, $perPage, $closed, $q);
+    }
+
+    public function countOpenTicket($user_id) {
+        return $this->TicketQuery->countOpenTicket($user_id);
+    }
     
 }
-

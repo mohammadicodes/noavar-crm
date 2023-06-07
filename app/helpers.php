@@ -73,7 +73,19 @@ function convertFaNumToEn($number)
     return str_replace($persianDigits, $englishDigits, $number);
 }
 
+<<<<<<< HEAD
 function getAllRecords($table) {
+=======
+function convertEaNumToFa($number)
+{
+    $persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    $englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    return str_replace($englishDigits, $persianDigits, $number);
+}
+
+function getAllRecords($table)
+{
+>>>>>>> dev
     return \DB::table($table)->get();
 }
 
@@ -83,4 +95,19 @@ function getRecords($table, $field, $value) {
 
 function getRecord($table, $field, $value) {
     return \DB::table($table)->where($field, $value)->first();
+}
+
+function arrayObjectsToArrays($array)
+{
+    return array_map(function ($object) {
+        return (array) $object;
+    }, $array);
+}
+
+function removeWordWithSuffix($word, $suffix)
+{
+    if (substr($word, -strlen($suffix)) === $suffix)
+        return substr($word, 0, -strlen($suffix));
+
+    return $word;
 }

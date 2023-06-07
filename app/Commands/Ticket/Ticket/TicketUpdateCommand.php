@@ -4,6 +4,7 @@ namespace App\Commands;
 class TicketUpdateCommand {
     public $id;
     public $user_id;
+    public $to_user_id;
     public $category_id;
     public $name;
     public $course;
@@ -21,8 +22,5 @@ class TicketUpdateCommand {
     public $operator_editing;
     public $ticket_type;
     public $ticket_priority;
-
-    public function __construct() {
-        
-    }
+    public $ticket_status;
 }

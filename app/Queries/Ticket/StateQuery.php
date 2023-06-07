@@ -31,8 +31,15 @@ class StateQuery
     }
     
     public function getStateAndDepartmentByStateId($id) {
-        return State::join('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
-                      ->where('ti_state.id', $id)
+        return State::join('department', 'department.id', '=', 'state.department_id')
+                      ->where('state.id', $id)
                       ->first();
+    }
+
+    public function getStateByDepartments()
+    {
+        return State::whereHas('department', function($query){
+            $query->ticket();
+        })->get();
     }
 }
