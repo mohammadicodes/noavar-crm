@@ -17,26 +17,26 @@ function arrayToSession($arr) {
 function pdd() {
     $args = func_get_args();
     foreach ($args as $arg) dump($arg);
-    
+
     $trace = debug_backtrace()[0];
     $file = $trace['file'];
     $line = $trace['line'];
-    
+
     dd("$file:$line");
 }
 
 function gotoPdd($dir = 'pdd.txt') {
     ob_start();
-    
+
     $args = func_get_args();
     foreach ($args as $arg) var_dump($arg);
-    
+
     $trace = debug_backtrace()[0];
     $file = $trace['file'];
     $line = $trace['line'];
-    
+
     echo("$file:$line");
-    
+
     $result = ob_get_clean();
 
     file_put_contents($dir , $result);
@@ -50,13 +50,13 @@ function getRunFile() {
 
 function hydrate($object, $attributes)
 {
-    if ($attributes instanceof Illuminate\Database\Eloquent\Model) 
+    if ($attributes instanceof Illuminate\Database\Eloquent\Model)
         $attributes = $attributes->toArray();
-        
-    foreach ($attributes as $key => $value) 
-        if (property_exists($object, $key)) 
+
+    foreach ($attributes as $key => $value)
+        if (property_exists($object, $key))
             $object->{$key} = $value;
-            
+
     return $object;
 }
 
@@ -73,19 +73,8 @@ function convertFaNumToEn($number)
     return str_replace($persianDigits, $englishDigits, $number);
 }
 
-<<<<<<< HEAD
-function getAllRecords($table) {
-=======
-function convertEaNumToFa($number)
-{
-    $persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-    $englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    return str_replace($englishDigits, $persianDigits, $number);
-}
-
 function getAllRecords($table)
 {
->>>>>>> dev
     return \DB::table($table)->get();
 }
 
