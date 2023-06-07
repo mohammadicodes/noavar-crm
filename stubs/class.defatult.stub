@@ -1,0 +1,11 @@
+<?php
+
+namespace {{ namespace }};
+{{ uses }}
+
+{{ typeName }} {{ class }}{{ classType }}
+{
+{{ properties }}
+
+{{ methods }}
+}
