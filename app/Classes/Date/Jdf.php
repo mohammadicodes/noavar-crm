@@ -1,19 +1,24 @@
 <?php
 
-namespace App;
+namespace App\Date;
 
 class Jdf
 {
-    public function jdate($format, $timestamp = '', $none = '', $time_zone = 'Asia/Tehran', $tr_num = 'fa')
+    private $T_sec = 0;
+    public function __construct()
     {
+        /* <= رفع خطاي زمان سرور ، با اعداد '+' و '-' بر حسب ثانيه */
+        $this->T_sec = (int) (env('SERVER_TIME_DIFFERENCE_SECCONDS') ?? 0);
+    }
 
-        $T_sec = 0; /* <= رفع خطاي زمان سرور ، با اعداد '+' و '-' بر حسب ثانيه */
-
+    public function jdate($format, $timestamp = '', $time_zone = 'Asia/Tehran', $tr_num = 'fa')
+    {
         if ($time_zone != 'local')
             date_default_timezone_set(($time_zone === '') ? 'Asia/Tehran' : $time_zone);
-        $ts = $T_sec + (($timestamp === '') ? time() : $this->tr_num($timestamp));
+        $ts = $this->T_sec + (($timestamp === '') ? time() : $this->tr_num($timestamp));
         $date = explode('_', date('H_i_j_n_O_P_s_w_Y', $ts));
-        list($j_y, $j_m, $j_d) = $this->gregorian_to_jalali($date[8], $date[3], $date[2]);
+        list($j_y, $j_m, $j_d) = $this->gregorian_to_jalali($date[8], $date[3], $date[2], null);
+
         $doy = ($j_m < 7) ? (($j_m - 1) * 31) + $j_d - 1 : (($j_m - 7) * 30) + $j_d + 185;
         $kab = (((($j_y + 12) % 33) % 4) == 1) ? 1 : 0;
         $sl = strlen($format);
@@ -220,19 +225,17 @@ class Jdf
                     $out .= $sub;
             }
         }
+
         return ($tr_num != 'en') ? $this->tr_num($out, 'fa', '.') : $out;
     }
 
     public function jstrftime($format, $timestamp = '', $none = '', $time_zone = 'Asia/Tehran', $tr_num = 'fa')
     {
-
-        $T_sec = 0; /* <= رفع خطاي زمان سرور ، با اعداد '+' و '-' بر حسب ثانيه */
-
         if ($time_zone != 'local')
             date_default_timezone_set(($time_zone === '') ? 'Asia/Tehran' : $time_zone);
-        $ts = $T_sec + (($timestamp === '') ? time() : $this->tr_num($timestamp));
+        $ts = $this->T_sec + (($timestamp === '') ? time() : $this->tr_num($timestamp));
         $date = explode('_', date('h_H_i_j_n_s_w_Y', $ts));
-        list($j_y, $j_m, $j_d) = $this->gregorian_to_jalali($date[7], $date[4], $date[3]);
+        list($j_y, $j_m, $j_d) = $this->gregorian_to_jalali($date[7], $date[4], $date[3], null);
         $doy = ($j_m < 7) ? (($j_m - 1) * 31) + $j_d - 1 : (($j_m - 7) * 30) + $j_d + 185;
         $kab = (((($j_y + 12) % 33) % 4) == 1) ? 1 : 0;
         $sl = strlen($format);
