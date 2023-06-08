@@ -51,4 +51,9 @@ class StateRepository
     public function getStateByDepartments(){
         return $this->StateQuery->getStateByDepartments();
     }
+
+    public function getDescriptionState($sid)
+    {
+        return $this->StateQuery->getDescriptionState($sid);
+    }
 }

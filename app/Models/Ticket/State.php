@@ -15,6 +15,7 @@ class State extends Model
     protected $fillable = [
         'id',
         'title',
+        'description',
         'department_id'
     ];
     

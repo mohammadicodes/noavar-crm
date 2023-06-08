@@ -42,4 +42,9 @@ class StateQuery
             $query->ticket();
         })->get();
     }
+
+    public function getDescriptionState($sid)
+    {
+        return State::where('id', $sid)->first()->description;
+    }
 }
