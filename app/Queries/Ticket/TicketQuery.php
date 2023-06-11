@@ -106,7 +106,7 @@ class TicketQuery
                     $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
                 }
             })
-            ->orderBy('ti_ticket.closed','desc')
+            ->orderBy('ti_ticket.closed','asc')
             ->offset($offset)
             ->limit($limit)
             ->get();
