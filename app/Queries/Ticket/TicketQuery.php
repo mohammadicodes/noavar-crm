@@ -106,7 +106,7 @@ class TicketQuery
                     $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
                 }
             })
-            ->orderBy('ti_ticket.id', 'desc')
+            ->orderBy('ti_ticket.closed','desc')
             ->offset($offset)
             ->limit($limit)
             ->get();
@@ -143,7 +143,7 @@ class TicketQuery
     private function _getMyTicketQuery($user_id, $q, $user_ids, $closed)
     {
         return \DB::table('ti_ticket')
-            ->select('ti_ticket.id')
+            ->select('ti_ticket.id', 'ti_ticket.closed')
             ->where(function ($query) use ($user_id) {
                 $query->where('ti_ticket.user_id', $user_id)
                     ->orWhere('ti_ticket.to_user_id', $user_id);
@@ -158,7 +158,7 @@ class TicketQuery
     private function _getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $closed)
     {
         return \DB::table('ti_ticket')
-            ->select('ti_ticket.id')
+            ->select('ti_ticket.id', 'ti_ticket.closed')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->whereIn('ti_state.department_id', $department_ids)
@@ -177,7 +177,6 @@ class TicketQuery
 
         $MyTicketsAndMyDepartmentTicket = $myDepartmentTicketQuery
             ->union($myTicketQuery)
-            ->orderBy('id', 'desc')
             ->count();
 
         return $MyTicketsAndMyDepartmentTicket;
@@ -191,9 +190,9 @@ class TicketQuery
 
         $MyTicketsAndMyDepartmentTicket = $myDepartmentTicketQuery
             ->union($myTicketQuery)
-            ->orderBy('id', 'desc')
             ->offset($offset)
             ->limit($limit)
+            ->orderBy('closed','asc')
             ->pluck('id')
             ->toArray();
 
@@ -221,7 +220,7 @@ class TicketQuery
             ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
-            ->orderBy('ti_ticket.id', 'desc')
+            ->orderBy('ti_ticket.closed','asc')
             ->get();
 
         return $result;
