@@ -19,10 +19,11 @@ class OlListParser
 
     public function array_to_html($arr, $openDetails)
     {
-        $openDetailsOpenOrNot = $openDetails === true ? ' open="" ' : '';
+        $openDetailsOpenOrNot = $openDetails == true ? ' open="" ' : '';
 
-        $html = '<ol class="list-style-none">';
+        $html = '<ol class="OlListParser">';
         foreach ($arr as $key => $value) {
+
             if (empty($value)) {
                 if (count($arr) == 1) {
                     $html .= '<li>';
@@ -30,7 +31,8 @@ class OlListParser
                     $html .= '<li style="list-style:arabic-indic">';
                 }
                 $html .= $key;
-                $html .= "<br><img src='data:image/png;base64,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'>";
+                $html .= "<br>";
+                $html .= "<p class='text-black-50'> آیا این مطلب مفید بود ؟ <button class='btn btn-outline-success rounded-circle' onclick='toastSuccess()'> <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='currentColor' class='bi bi-hand-thumbs-up' viewBox='0 0 16 16'> <path d='M8.864.046C7.908-.193 7.02.53 6.956 1.466c-.072 1.051-.23 2.016-.428 2.59-.125.36-.479 1.013-1.04 1.639-.557.623-1.282 1.178-2.131 1.41C2.685 7.288 2 7.87 2 8.72v4.001c0 .845.682 1.464 1.448 1.545 1.07.114 1.564.415 2.068.723l.048.03c.272.165.578.348.97.484.397.136.861.217 1.466.217h3.5c.937 0 1.599-.477 1.934-1.064a1.86 1.86 0 0 0 .254-.912c0-.152-.023-.312-.077-.464.201-.263.38-.578.488-.901.11-.33.172-.762.004-1.149.069-.13.12-.269.159-.403.077-.27.113-.568.113-.857 0-.288-.036-.585-.113-.856a2.144 2.144 0 0 0-.138-.362 1.9 1.9 0 0 0 .234-1.734c-.206-.592-.682-1.1-1.2-1.272-.847-.282-1.803-.276-2.516-.211a9.84 9.84 0 0 0-.443.05 9.365 9.365 0 0 0-.062-4.509A1.38 1.38 0 0 0 9.125.111L8.864.046zM11.5 14.721H8c-.51 0-.863-.069-1.14-.164-.281-.097-.506-.228-.776-.393l-.04-.024c-.555-.339-1.198-.731-2.49-.868-.333-.036-.554-.29-.554-.55V8.72c0-.254.226-.543.62-.65 1.095-.3 1.977-.996 2.614-1.708.635-.71 1.064-1.475 1.238-1.978.243-.7.407-1.768.482-2.85.025-.362.36-.594.667-.518l.262.066c.16.04.258.143.288.255a8.34 8.34 0 0 1-.145 4.725.5.5 0 0 0 .595.644l.003-.001.014-.003.058-.014a8.908 8.908 0 0 1 1.036-.157c.663-.06 1.457-.054 2.11.164.175.058.45.3.57.65.107.308.087.67-.266 1.022l-.353.353.353.354c.043.043.105.141.154.315.048.167.075.37.075.581 0 .212-.027.414-.075.582-.05.174-.111.272-.154.315l-.353.353.353.354c.047.047.109.177.005.488a2.224 2.224 0 0 1-.505.805l-.353.353.353.354c.006.005.041.05.041.17a.866.866 0 0 1-.121.416c-.165.288-.503.56-1.066.56z' /> </svg> </button> | <button class='btn btn-outline-danger rounded-circle' onclick='toastSuccess()'> <svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='currentColor' class='bi bi-hand-thumbs-down' viewBox='0 0 16 16'> <path d='M8.864 15.674c-.956.24-1.843-.484-1.908-1.42-.072-1.05-.23-2.015-.428-2.59-.125-.36-.479-1.012-1.04-1.638-.557-.624-1.282-1.179-2.131-1.41C2.685 8.432 2 7.85 2 7V3c0-.845.682-1.464 1.448-1.546 1.07-.113 1.564-.415 2.068-.723l.048-.029c.272-.166.578-.349.97-.484C6.931.08 7.395 0 8 0h3.5c.937 0 1.599.478 1.934 1.064.164.287.254.607.254.913 0 .152-.023.312-.077.464.201.262.38.577.488.9.11.33.172.762.004 1.15.069.13.12.268.159.403.077.27.113.567.113.856 0 .289-.036.586-.113.856-.035.12-.08.244-.138.363.394.571.418 1.2.234 1.733-.206.592-.682 1.1-1.2 1.272-.847.283-1.803.276-2.516.211a9.877 9.877 0 0 1-.443-.05 9.364 9.364 0 0 1-.062 4.51c-.138.508-.55.848-1.012.964l-.261.065zM11.5 1H8c-.51 0-.863.068-1.14.163-.281.097-.506.229-.776.393l-.04.025c-.555.338-1.198.73-2.49.868-.333.035-.554.29-.554.55V7c0 .255.226.543.62.65 1.095.3 1.977.997 2.614 1.709.635.71 1.064 1.475 1.238 1.977.243.7.407 1.768.482 2.85.025.362.36.595.667.518l.262-.065c.16-.04.258-.144.288-.255a8.34 8.34 0 0 0-.145-4.726.5.5 0 0 1 .595-.643h.003l.014.004.058.013a8.912 8.912 0 0 0 1.036.157c.663.06 1.457.054 2.11-.163.175-.059.45-.301.57-.651.107-.308.087-.67-.266-1.021L12.793 7l.353-.354c.043-.042.105-.14.154-.315.048-.167.075-.37.075-.581 0-.211-.027-.414-.075-.581-.05-.174-.111-.273-.154-.315l-.353-.354.353-.354c.047-.047.109-.176.005-.488a2.224 2.224 0 0 0-.505-.804l-.353-.354.353-.354c.006-.005.041-.05.041-.17a.866.866 0 0 0-.121-.415C12.4 1.272 12.063 1 11.5 1z' /> </svg> </button> </p>";
             } else {
                 $html .= '<li>';
                 $html .= '<details ' . $openDetailsOpenOrNot . '><summary><strong>' . $key . '</strong></summary>';
@@ -40,6 +42,7 @@ class OlListParser
             $html .= '</li>';
         }
         $html .= '</ol>';
+
         return $html;
     }
 
@@ -66,7 +69,9 @@ class OlListParser
         $result = [];
         $children = $node->childNodes;
 
+
         foreach ($children as $child) {
+
             if ($child->nodeName === "li") {
                 $headNode = $child->firstChild;
                 $descList = $headNode->nextSibling;
