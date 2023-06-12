@@ -5,31 +5,21 @@ class OlListParser
 {
     public function display_detail_list_function($ol_list, $atts = array())
     {
-        $openDetails = false;
-        if (($atts['open'] ?? "") == "true") {
-            $openDetails = true;
-        }
+        $openDetails = ($atts['open'] ?? "") == "true" ? true : false;
 
-        $detailsHtml = $this->convertToDetails($ol_list, $openDetails);
-        return $detailsHtml;
+        return $this->convertToDetails($ol_list, $openDetails);
     }
 
     public function convertToDetails($html, $openDetails)
     {
         $array = $this->convertToArray($html);
 
-        $html = $this->array_to_html($array, $openDetails);
-
-        return $html;
+        return $this->array_to_html($array, $openDetails);
     }
 
     public function array_to_html($arr, $openDetails)
     {
-
-        $openDetailsOpenOrNot = '';
-        if ($openDetails === true) {
-            $openDetailsOpenOrNot = ' open="" ';
-        }
+        $openDetailsOpenOrNot = $openDetails === true ? ' open="" ' : '';
 
         $html = '<ol class="list-style-none">';
         foreach ($arr as $key => $value) {
@@ -56,13 +46,12 @@ class OlListParser
     public function convertToArray($html)
     {
         $html = strip_tags($html, "<ol><li>");
-        $array = $this->htmlToList($html);
-        return $array;
+        return $this->htmlToList($html);
     }
 
     public function htmlToList($html)
     {
-        $doc = new DOMDocument();
+        $doc = new \DOMDocument();
         $doc->loadHTML('<meta http-equiv="Content-Type" content="charset=utf-8" />' . $html);
         // $doc->loadHTML($html);
 
