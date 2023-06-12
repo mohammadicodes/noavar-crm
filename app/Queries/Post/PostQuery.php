@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Queries\Post;
-use App\Models\Post\Post;
+use App\Post;
 
 Class PostQuery
 {

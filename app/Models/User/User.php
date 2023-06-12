@@ -4,6 +4,7 @@ namespace App;
 
 use Corcel\Model\User as Corcel;
 use App\UserMeta;
+use App\Post;
 
 class User extends Corcel
 {
@@ -39,5 +40,10 @@ class User extends Corcel
     public function userMeta()
     {
         return $this->hasMany(UserMeta::class, 'user_id', 'ID');
+    }
+
+    public function posts()
+    {
+        return $this->hasMany(Post::class, 'user_id', 'ID');
     }
 }
