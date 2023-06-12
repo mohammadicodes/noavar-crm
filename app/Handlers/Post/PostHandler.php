@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Handlers\Post;
-use App\Models\Post\Post;
+use App\Post;
 use App\Commands\Post\PostCommand;
 
 Class PostHandler
