@@ -1,8 +1,8 @@
 <?php
-namespace CronJob;
+namespace Utils;
 
 
-class Create
+class CronJobs
 {
     public function createTaskWithURL($name, $url, $priority = "low", $allowed_runnig_hour_start = 0, $allowed_runnig_hour_end = 23, $cronfile_name_key_at_the_end = "", $cronjob_additional_Path = "")
     {
