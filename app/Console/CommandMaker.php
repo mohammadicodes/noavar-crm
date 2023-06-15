@@ -10,8 +10,8 @@ abstract class CommandMaker extends GeneratorCommand
     protected $name;
     protected $description;
     protected $type;
-    
-    abstract protected function main() : void;
+
+    abstract protected function main(): void;
     protected $uses = '';
     protected $properties = '';
     protected $methods = '';
@@ -43,14 +43,14 @@ abstract class CommandMaker extends GeneratorCommand
      */
     protected function getDefaultNamespace($rootNamespace)
     {
-        return $rootNamespace . '\\' . $this->namespace;
+        return isset($this->namespace) ? $rootNamespace . '\\' . $this->namespace : $rootNamespace;
     }
 
     protected function getPath($name)
     {
         $name = Str::replaceFirst($this->rootNamespace(), '', $name);
 
-        return $this->laravel['path'].'/'.str_replace('\\', '/', $name). $this->type . '.php';
+        return $this->laravel['path'] . '/' . str_replace('\\', '/', $name) . $this->type . '.php';
     }
 
     protected function buildClass($name)
@@ -62,10 +62,11 @@ abstract class CommandMaker extends GeneratorCommand
         return $this->replaceNamespace($stub, $name)->replaceParam($stub)->replaceClass($stub, $name);
     }
 
-    protected function contentGenerator(){
-        
+    protected function contentGenerator()
+    {
+
         $this->main();
-        
+
         $this->params['uses'] = $this->uses;
         $this->params['properties'] = $this->properties;
         $this->params['methods'] = $this->methods;
@@ -82,7 +83,8 @@ abstract class CommandMaker extends GeneratorCommand
         return $this;
     }
 
-    protected function propertyCreator(array $columns) : string {
+    protected function propertyCreator(array $columns): string
+    {
         $result = '';
         foreach ($columns as $key => $value) {
             $result .= <<<EOT
@@ -93,4 +95,5 @@ abstract class CommandMaker extends GeneratorCommand
 
         return $result;
     }
+    
 }

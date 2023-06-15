@@ -3,6 +3,12 @@ namespace Utils;
 
 class OlListParser
 {
+    public $doc;
+
+    public function __construct()
+    {
+        $this->doc = new \DOMDocument();
+    }
     public function display_detail_list_function($ol_list, $atts = array())
     {
         $openDetails = ($atts['open'] ?? "") == "true" ? true : false;
@@ -48,17 +54,16 @@ class OlListParser
 
     public function convertToArray($html)
     {
-        $html = strip_tags($html, "<ol><li>");
+        // $html = strip_tags($html, "<ol><li>");
         return $this->htmlToList($html);
     }
 
     public function htmlToList($html)
     {
-        $doc = new \DOMDocument();
-        $doc->loadHTML('<meta http-equiv="Content-Type" content="charset=utf-8" />' . $html);
-        // $doc->loadHTML($html);
+        $this->doc->loadHTML('<meta http-equiv="Content-Type" content="charset=utf-8" />' . $html);
+        // $this->doc->loadHTML($html);
 
-        $listNodes = $doc->getElementsByTagName('ol');
+        $listNodes = $this->doc->getElementsByTagName('ol');
         $listNode = $listNodes->item(0);
 
         return $this->parseList($listNode);
@@ -72,14 +77,18 @@ class OlListParser
         foreach ($children as $child) {
 
             if ($child->nodeName === "li") {
+
                 $headNode = $child->firstChild;
+
                 $descList = $headNode->nextSibling;
 
-                $head = trim($headNode->nodeValue);
                 $descs = [];
 
                 if ($descList && $descList->nodeName === "ol") {
                     $descs = $this->parseList($descList);
+                    $head = trim($headNode->nodeValue);
+                } else {
+                    $head = $this->generateHTMLFromNodeList($child->childNodes);
                 }
 
                 $result[$head] = $descs;
@@ -87,5 +96,22 @@ class OlListParser
         }
 
         return $result;
+    }
+
+    public function generateHTMLFromNodeList($nodeList)
+    {
+        $dom = new \DOMDocument();
+        foreach ($nodeList as $node) {
+            $node = $dom->importNode($node, true);
+
+            // بررسی وجود تگ a
+            if ($node->nodeName === 'a') {
+                // اضافه کردن ویژگی target="_blank"
+                $node->setAttribute('target', '_blank');
+            }
+
+            $dom->appendChild($node);
+        }
+        return $dom->saveHTML();
     }
 }

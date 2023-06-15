@@ -8,7 +8,7 @@ class Jdf
     public function __construct()
     {
         /* <= رفع خطاي زمان سرور ، با اعداد '+' و '-' بر حسب ثانيه */
-        $this->T_sec = (int) (env('SERVER_TIME_DIFFERENCE_SECCONDS') ?? 0);
+        $this->T_sec = (int) (env('SERVER_TIME_DIFFERENCE_SECONDS') ?? 0);
     }
 
     public function jdate($format, $timestamp = '', $time_zone = 'Asia/Tehran', $tr_num = 'fa')
