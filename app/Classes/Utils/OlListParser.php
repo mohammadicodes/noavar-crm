@@ -88,8 +88,7 @@ class OlListParser
                     $descs = $this->parseList($descList);
                     $head = trim($headNode->nodeValue);
                 } else {
-                    $head = str_replace("<li>", "", trim($this->doc->saveHTML($child)));
-                    $head = str_replace("</li>", "", $head);
+                    $head = $this->generateHTMLFromNodeList($child->childNodes);
                 }
 
                 $result[$head] = $descs;
@@ -97,5 +96,22 @@ class OlListParser
         }
 
         return $result;
+    }
+
+    public function generateHTMLFromNodeList($nodeList)
+    {
+        $dom = new \DOMDocument();
+        foreach ($nodeList as $node) {
+            $node = $dom->importNode($node, true);
+
+            // بررسی وجود تگ a
+            if ($node->nodeName === 'a') {
+                // اضافه کردن ویژگی target="_blank"
+                $node->setAttribute('target', '_blank');
+            }
+
+            $dom->appendChild($node);
+        }
+        return $dom->saveHTML();
     }
 }
