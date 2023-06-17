@@ -66,4 +66,9 @@ class UserRepository
     {
         return $this->UserQuery->getUsersNotNormalUser();
     }
+
+    public function getUsersByCapabilities($cap)
+    {
+        return $this->UserQuery->getUsersByCapabilities($cap);
+    }
 }

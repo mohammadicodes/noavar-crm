@@ -70,4 +70,11 @@ class UserQuery
         })->get();
     }
 
+    public function getUsersByCapabilities($cap)
+    {
+        return User::whereHas('userMeta', function ($query) use($cap) {
+            $query->where('meta_key', env('Prefix') . 'capabilities')->where('meta_value', 'Like', '%' . $cap . '%');
+        })->get();
+    }
+
 }
