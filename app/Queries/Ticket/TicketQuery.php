@@ -63,7 +63,7 @@ class TicketQuery
             ->first()->total;
     }
 
-    public function getTickets($userId, $offset, $limit, $closed = 0, $q = '')
+    public function getTickets($userId, $offset, $limit, $closed = [0,1], $q = '')
     {
         $user_ids = [];
         if ($q != '') {
@@ -93,7 +93,7 @@ class TicketQuery
             ->join('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->where('ti_ticket.user_id', $userId)
             ->where('ti_ticket.deleted', '0')
-            ->where('ti_ticket.closed', $closed)
+            ->whereIn('ti_ticket.closed', $closed)
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
