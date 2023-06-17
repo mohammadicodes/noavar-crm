@@ -106,8 +106,6 @@ class SyncTraits extends Command
                     }
 
                     if (count($methodsName) > 0) {
-                        sort($methodsName);
-
                         $this->removeMethodsFromFile($className, $methodsName);
 
                         $this->addTraitsToClass($className, array_map(function ($item) use ($className) {
