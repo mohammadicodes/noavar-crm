@@ -107,6 +107,7 @@ class TicketQuery
                 }
             })
             ->orderBy('ti_ticket.closed','asc')
+            ->orderBy('sdate','desc')
             ->offset($offset)
             ->limit($limit)
             ->get();
@@ -221,6 +222,7 @@ class TicketQuery
             ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
             ->orderBy('ti_ticket.closed','asc')
+            ->orderBy('sdate','desc')
             ->get();
 
         return $result;
