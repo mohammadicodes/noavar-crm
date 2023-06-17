@@ -6,6 +6,13 @@ class sendTextPost extends API
 {
     public function send($text, $chatID, $parseMode = '', $disableWebPagePreview = 'false', $other_parameters = '')
     {
+        $getParamsAndUrl = $this->getParamsAndUrl($text, $chatID, $parseMode, $disableWebPagePreview, $other_parameters);
+
+        return $this->post_curl($getParamsAndUrl['url'], $getParamsAndUrl['params']);
+    }
+
+    public function getParamsAndUrl($text, $chatID, $parseMode = '', $disableWebPagePreview = 'false', $other_parameters = '')
+    {
         $url = $this->telegramServerURL . 'bot' . $this->token . '/sendMessage';
 
         $params = 'chat_id=' . $chatID;
@@ -16,7 +23,10 @@ class sendTextPost extends API
 
         $params .= '&text=' . urlencode($text) . $other_parameters;
 
-        return $this->post_curl($url, $params);
+        return [
+            "url" => $url,
+            "params" => $params,
+        ];
     }
 
 }
