@@ -10,7 +10,6 @@ abstract class CommandMaker extends GeneratorCommand
     protected $name;
     protected $description;
     protected $type;
-
     abstract protected function main(): void;
     protected $uses = '';
     protected $properties = '';
