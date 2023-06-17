@@ -25,6 +25,13 @@ class holidaysDate
         $this->jdf = new Jdf();
     }
 
+    public function today(): bool
+    {
+        $nowDate = $this->jdf->jdate('Y-n-j', '', 'Asia/Tehran', 'en');
+
+        return $this->existsInFile($nowDate);
+    }
+
     public function timestamp($_timestamp): bool
     {
         $nowDate = $this->jdf->jdate('Y-n-j', (int) $_timestamp, 'Asia/Tehran', 'en');
