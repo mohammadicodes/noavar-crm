@@ -106,7 +106,7 @@ class TicketQuery
                     $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
                 }
             })
-            ->orderBy('ti_ticket.closed','asc')
+            ->orderBy('ti_ticket.ticket_status','asc')
             ->orderBy('sdate','desc')
             ->offset($offset)
             ->limit($limit)
@@ -144,7 +144,7 @@ class TicketQuery
     private function _getMyTicketQuery($user_id, $q, $user_ids, $closed)
     {
         return \DB::table('ti_ticket')
-            ->select('ti_ticket.id', 'ti_ticket.closed', 'ti_ticket_state.date as sdate')
+            ->select('ti_ticket.id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->where(function ($query) use ($user_id) {
                 $query->where('ti_ticket.user_id', $user_id)
@@ -160,7 +160,7 @@ class TicketQuery
     private function _getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $closed)
     {
         return \DB::table('ti_ticket')
-            ->select('ti_ticket.id', 'ti_ticket.closed', 'ti_ticket_state.date as sdate')
+            ->select('ti_ticket.id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->whereIn('ti_state.department_id', $department_ids)
@@ -194,7 +194,7 @@ class TicketQuery
             ->union($myTicketQuery)
             ->offset($offset)
             ->limit($limit)
-            ->orderBy('closed','asc')
+            ->orderBy('ticket_status','asc')
             ->orderBy('sdate','desc')
             ->pluck('id')
             ->toArray();
