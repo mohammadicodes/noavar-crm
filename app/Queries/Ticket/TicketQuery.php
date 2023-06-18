@@ -13,24 +13,43 @@ class TicketQuery
     public function findById($id)
     {
         return \DB::table('ti_ticket')
-        ->select(
-            'ti_department.title as category',
-            'ti_category.id as cid',
-            'ti_department.id as department_id',
-            'ti_state.title as state',
-            'ti_ticket.*'
-        )
-        ->leftJoin('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
-        ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
-        ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
-        ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
-        ->where('ti_ticket.id', $id)
-        ->first();
+            ->select(
+                'ti_department.title as category',
+                'ti_category.id as cid',
+                'ti_department.id as department_id',
+                'ti_state.title as state',
+                'ti_ticket.*'
+            )
+            ->leftJoin('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
+            ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
+            ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
+            ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
+            ->where('ti_ticket.id', $id)
+            ->first();
     }
 
     public function makeNull()
     {
         return new Ticket();
+    }
+
+    private function _getTicketStatusValues()
+    {
+        $enumField = 'ticket_status'; // نام فیلد Enum مورد نظر را در اینجا قرار دهید
+        $tableName = 'ti_ticket'; // نام جدول مورد نظر را در اینجا قرار دهید
+
+        $enumValues = \DB::table('information_schema.COLUMNS')
+            ->select('COLUMN_TYPE')
+            ->where('TABLE_SCHEMA', config('database.connections.mysql.database'))
+            ->where('TABLE_NAME', $tableName)
+            ->where('COLUMN_NAME', $enumField)
+            ->pluck('COLUMN_TYPE');
+
+        $enumValues = str_replace(['["set(', 'enum(', '"', ')', ']'], '', $enumValues);
+        $enumValues = explode(',', $enumValues);
+
+        // حذف کدهای اسپیس اضافی و پاکسازی مقادیر
+        return join(',',array_map('trim', $enumValues));
     }
 
     public function countTickets($userId, $closed = 0, $q = '')
@@ -63,7 +82,7 @@ class TicketQuery
             ->first()->total;
     }
 
-    public function getTickets($userId, $offset, $limit, $closed = [0,1], $q = '')
+    public function getTickets($userId, $offset, $limit, $closed = [0, 1], $q = '')
     {
         $user_ids = [];
         if ($q != '') {
@@ -106,8 +125,8 @@ class TicketQuery
                     $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
                 }
             })
-            ->orderBy('ti_ticket.ticket_status','desc')
-            ->orderBy('sdate','desc')
+            ->orderBy('ti_ticket.ticket_status', 'desc')
+            ->orderBy('sdate', 'desc')
             ->offset($offset)
             ->limit($limit)
             ->get();
@@ -189,13 +208,16 @@ class TicketQuery
         $user_ids = $this->getUserIdsWhereUserLogin($q);
         $myTicketQuery = $this->_getMyTicketQuery($user_id, $q, $user_ids, $closed);
         $myDepartmentTicketQuery = $this->_getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $closed);
+        
+        $_getTicketStatusValues = $this->_getTicketStatusValues();
 
         $MyTicketsAndMyDepartmentTicket = $myDepartmentTicketQuery
             ->union($myTicketQuery)
             ->offset($offset)
             ->limit($limit)
-            ->orderBy('ticket_status','desc')
-            ->orderBy('sdate','desc')
+            ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
+            ->orderBy('sdate', 'desc')
+            // ->toSql();
             ->pluck('id')
             ->toArray();
 
@@ -223,8 +245,6 @@ class TicketQuery
             ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
-            ->orderBy('ti_ticket.ticket_status','desc')
-            ->orderBy('sdate','desc')
             ->get();
 
         return $result;
