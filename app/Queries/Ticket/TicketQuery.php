@@ -106,7 +106,7 @@ class TicketQuery
                     $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
                 }
             })
-            ->orderBy('ti_ticket.ticket_status','asc')
+            ->orderBy('ti_ticket.ticket_status','desc')
             ->orderBy('sdate','desc')
             ->offset($offset)
             ->limit($limit)
@@ -194,7 +194,7 @@ class TicketQuery
             ->union($myTicketQuery)
             ->offset($offset)
             ->limit($limit)
-            ->orderBy('ticket_status','asc')
+            ->orderBy('ticket_status','desc')
             ->orderBy('sdate','desc')
             ->pluck('id')
             ->toArray();
