@@ -223,7 +223,7 @@ class TicketQuery
             ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
-            ->orderBy('ti_ticket.closed','asc')
+            ->orderBy('ti_ticket.ticket_status','desc')
             ->orderBy('sdate','desc')
             ->get();
 
