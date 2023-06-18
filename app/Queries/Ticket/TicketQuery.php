@@ -45,7 +45,7 @@ class TicketQuery
             ->where('COLUMN_NAME', $enumField)
             ->pluck('COLUMN_TYPE');
 
-        $enumValues = str_replace(['["set(', 'enum(', '"', ')', ']'], '', $enumValues);
+        $enumValues = str_replace(['["set(', 'enum(', '"', ')', ']', '['], '', $enumValues);
         $enumValues = explode(',', $enumValues);
 
         // حذف کدهای اسپیس اضافی و پاکسازی مقادیر
