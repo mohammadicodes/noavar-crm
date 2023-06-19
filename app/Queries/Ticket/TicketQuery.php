@@ -82,7 +82,7 @@ class TicketQuery
             $tickets->where('ti_ticket.ticket_status', $ticket_status);
         }
 
-        $tickets->first()->total;
+        return $tickets->first()->total;
     }
 
     public function getTickets($userId, $offset, $limit, $ticket_status = null, $q = '')
@@ -136,7 +136,7 @@ class TicketQuery
             $tickets->where('ti_ticket.ticket_status', $ticket_status);
         }
 
-        $tickets->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
+        return $tickets->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
             ->orderBy('sdate', 'desc')
             ->offset($offset)
             ->limit($limit)
@@ -184,7 +184,7 @@ class TicketQuery
                 $this->_searchByTicketQuery($query, $q, $user_ids);
             })
             ->where('ti_ticket.deleted', '0');
-            
+
 
         if (isset($ticket_status)) {
             $tickets->where('ti_ticket.ticket_status', $ticket_status);
