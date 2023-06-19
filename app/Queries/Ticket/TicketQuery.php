@@ -48,16 +48,16 @@ class TicketQuery
         $enumValues = str_replace(['["set(', 'enum(', '"', ')', ']', '['], '', $enumValues);
         $enumValues = explode(',', $enumValues);
 
-        return join(',',array_map('trim', $enumValues));
+        return join(',', array_map('trim', $enumValues));
     }
 
-    public function countTickets($userId, $closed = 0, $q = '')
+    public function countTickets($userId, $ticket_status = null, $q = '')
     {
         $user_ids = [];
         if ($q != '') {
             $user_ids = \DB::table('fef_users')->select("id")->where('user_login', 'LIKE', '%' . $q . '%')->pluck('id');
         }
-        return \DB::table('ti_ticket')
+        $tickets = \DB::table('ti_ticket')
             ->select(\DB::raw('count(ti_ticket.id) as total'))
             ->join('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
@@ -65,7 +65,6 @@ class TicketQuery
             ->join('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->where('ti_ticket.user_id', '=', $userId)
             ->where('ti_ticket.deleted', '=', '0')
-            ->where('ti_ticket.closed', $closed)
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
@@ -77,11 +76,16 @@ class TicketQuery
                     $query->orWhereIn('ti_ticket.user_id', $user_ids);
                     $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
                 }
-            })
-            ->first()->total;
+            });
+
+        if (isset($ticket_status)) {
+            $tickets->where('ti_ticket.ticket_status', $ticket_status);
+        }
+
+        $tickets->first()->total;
     }
 
-    public function getTickets($userId, $offset, $limit, $closed = [0, 1], $q = '')
+    public function getTickets($userId, $offset, $limit, $ticket_status = null, $q = '')
     {
         $user_ids = [];
         if ($q != '') {
@@ -90,8 +94,7 @@ class TicketQuery
 
         $_getTicketStatusValues = $this->_getTicketStatusValues();
 
-
-        return \DB::table('ti_ticket')
+        $tickets = \DB::table('ti_ticket')
             ->select(
                 'ti_ticket.title',
                 'ti_ticket.user_visited',
@@ -115,7 +118,6 @@ class TicketQuery
             ->join('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->where('ti_ticket.user_id', $userId)
             ->where('ti_ticket.deleted', '0')
-            ->whereIn('ti_ticket.closed', $closed)
             ->where(function ($query) use ($q, $user_ids) {
                 if ($q != '') {
                     $query->where('ti_ticket.id', 'LIKE', '%' . $q . '%');
@@ -127,8 +129,14 @@ class TicketQuery
                     $query->orWhereIn('ti_ticket.user_id', $user_ids);
                     $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
                 }
-            })
-            ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
+            });
+
+
+        if (isset($ticket_status)) {
+            $tickets->where('ti_ticket.ticket_status', $ticket_status);
+        }
+
+        $tickets->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
             ->orderBy('sdate', 'desc')
             ->offset($offset)
             ->limit($limit)
@@ -163,9 +171,9 @@ class TicketQuery
         }
     }
 
-    private function _getMyTicketQuery($user_id, $q, $user_ids, $closed)
+    private function _getMyTicketQuery($user_id, $q, $user_ids, $ticket_status = null)
     {
-        return \DB::table('ti_ticket')
+        $tickets = \DB::table('ti_ticket')
             ->select('ti_ticket.id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->where(function ($query) use ($user_id) {
@@ -175,13 +183,18 @@ class TicketQuery
             ->where(function ($query) use ($q, $user_ids) {
                 $this->_searchByTicketQuery($query, $q, $user_ids);
             })
-            ->where('ti_ticket.deleted', '0')
-            ->whereIn('ti_ticket.closed', $closed);
+            ->where('ti_ticket.deleted', '0');
+
+        if (isset($ticket_status)) {
+            $tickets->where('ti_ticket.ticket_status', $ticket_status);
+        }
+
+        return $tickets;
     }
 
-    private function _getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $closed)
+    private function _getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $ticket_status = null)
     {
-        return \DB::table('ti_ticket')
+        $tickets = \DB::table('ti_ticket')
             ->select('ti_ticket.id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
@@ -189,15 +202,21 @@ class TicketQuery
             ->where(function ($query) use ($q, $user_ids) {
                 $this->_searchByTicketQuery($query, $q, $user_ids);
             })
-            ->where('ti_ticket.deleted', '0')
-            ->whereIn('ti_ticket.closed', $closed);
+            ->where('ti_ticket.deleted', '0');
+
+
+        if (isset($ticket_status)) {
+            $tickets->where('ti_ticket.ticket_status', $ticket_status);
+        }
+
+        return $tickets;
     }
 
-    public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $closed, $q = '')
+    public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $ticket_status = null, $q = '')
     {
         $user_ids = $this->getUserIdsWhereUserLogin($q);
-        $myTicketQuery = $this->_getMyTicketQuery($user_id, $q, $user_ids, $closed);
-        $myDepartmentTicketQuery = $this->_getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $closed);
+        $myTicketQuery = $this->_getMyTicketQuery($user_id, $q, $user_ids, $ticket_status);
+        $myDepartmentTicketQuery = $this->_getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $ticket_status);
 
         $MyTicketsAndMyDepartmentTicket = $myDepartmentTicketQuery
             ->union($myTicketQuery)
@@ -206,12 +225,12 @@ class TicketQuery
         return $MyTicketsAndMyDepartmentTicket;
     }
 
-    public function GetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $offset, $limit, $closed, $q = '')
+    public function GetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $offset, $limit, $ticket_status = null, $q = '')
     {
         $user_ids = $this->getUserIdsWhereUserLogin($q);
-        $myTicketQuery = $this->_getMyTicketQuery($user_id, $q, $user_ids, $closed);
-        $myDepartmentTicketQuery = $this->_getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $closed);
-        
+        $myTicketQuery = $this->_getMyTicketQuery($user_id, $q, $user_ids, $ticket_status);
+        $myDepartmentTicketQuery = $this->_getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $ticket_status);
+
         $_getTicketStatusValues = $this->_getTicketStatusValues();
 
         $MyTicketsAndMyDepartmentTicket = $myDepartmentTicketQuery
