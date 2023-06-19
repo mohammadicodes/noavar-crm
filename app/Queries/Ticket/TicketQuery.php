@@ -35,8 +35,8 @@ class TicketQuery
 
     private function _getTicketStatusValues()
     {
-        $enumField = 'ticket_status'; // نام فیلد Enum مورد نظر را در اینجا قرار دهید
-        $tableName = 'ti_ticket'; // نام جدول مورد نظر را در اینجا قرار دهید
+        $enumField = 'ticket_status';
+        $tableName = 'ti_ticket';
 
         $enumValues = \DB::table('information_schema.COLUMNS')
             ->select('COLUMN_TYPE')
@@ -48,7 +48,6 @@ class TicketQuery
         $enumValues = str_replace(['["set(', 'enum(', '"', ')', ']', '['], '', $enumValues);
         $enumValues = explode(',', $enumValues);
 
-        // حذف کدهای اسپیس اضافی و پاکسازی مقادیر
         return join(',',array_map('trim', $enumValues));
     }
 
@@ -88,6 +87,10 @@ class TicketQuery
         if ($q != '') {
             $user_ids = \DB::table('fef_users')->select("id")->where('user_login', 'LIKE', '%' . $q . '%')->pluck('id');
         }
+
+        $_getTicketStatusValues = $this->_getTicketStatusValues();
+
+
         return \DB::table('ti_ticket')
             ->select(
                 'ti_ticket.title',
@@ -125,7 +128,7 @@ class TicketQuery
                     $query->orWhereIn('ti_ticket.to_user_id', $user_ids);
                 }
             })
-            ->orderBy('ti_ticket.ticket_status', 'desc')
+            ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
             ->orderBy('sdate', 'desc')
             ->offset($offset)
             ->limit($limit)
@@ -245,6 +248,8 @@ class TicketQuery
             ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
+            ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
+            ->orderBy('sdate', 'desc')
             ->get();
 
         return $result;
