@@ -184,6 +184,7 @@ class TicketQuery
                 $this->_searchByTicketQuery($query, $q, $user_ids);
             })
             ->where('ti_ticket.deleted', '0');
+            
 
         if (isset($ticket_status)) {
             $tickets->where('ti_ticket.ticket_status', $ticket_status);
