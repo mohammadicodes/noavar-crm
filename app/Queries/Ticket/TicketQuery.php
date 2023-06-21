@@ -277,7 +277,7 @@ class TicketQuery
 
     public function countOpenTicket($user_id)
     {
-        return Ticket::where('user_id', $user_id)->where('closed', 0)->count();
+        return Ticket::where('user_id', $user_id)->where('ticket_status', 'Replied')->count();
     }
 
 }
