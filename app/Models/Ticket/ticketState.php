@@ -23,6 +23,6 @@ class ticketState extends Model
     
     
     public function ticket(){
-        return $this->belongsTo(\App\Models\Ticket::class, 'ticket_id', 'ID');
+        return $this->belongsTo(\App\Models\Ticket::class, 'ticket_id', 'id');
     }
 }

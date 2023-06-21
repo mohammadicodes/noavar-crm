@@ -21,4 +21,9 @@ Class TakeOverRepository
     {
         return $this->TakeOverQuery->findById($id);
     }
+
+    public function findByTicketId($id)
+    {
+        return $this->TakeOverQuery->findByTicketId($id);
+    }
 }

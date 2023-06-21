@@ -21,4 +21,12 @@ class TakeOver extends Model
 
     const CREATED_AT = 'created_at';
 
+    public function user(){
+        return $this->belongsTo(\App\Models\Ticket\User::class, 'user_id', 'ID');
+    }
+
+    public function ticket(){
+        return $this->belongsTo(\App\Models\Ticket::class, 'ticket_id', 'id');
+    }
+
 }

@@ -16,4 +16,9 @@ Class TakeOverQuery
     {
         return TakeOver::find($id);
     }
+
+    public function findByTicketId($id)
+    {
+        return TakeOver::where('ticket_id', $id)->with(['ticket', 'user'])->get();
+    }
 }
