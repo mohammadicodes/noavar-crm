@@ -44,16 +44,18 @@ class ResponseRepository
             if (isset($takeOver)) {
                 $takeOver = $takeOver->last();
 
-                $ResponseCommand = new \App\Commands\Ticket\ResponseUpdateCommand();
-                $ResponseCommand->id = 0;
-                $ResponseCommand->ticket_id = $ticket_id;
-                $ResponseCommand->date = $takeOver->created_at;
-                $ResponseCommand->from_user_id = $takeOver->user_id;
-                $ResponseCommand->answer = "کاربر گرامی، هم اکنون تیکت شما توسط اپراتور $takeOver->user_id در حال بررسی است و به محض ارسال پاسخ توسط اپراتور، به شما پیامک ارسال خواهد شد.";
-                $ResponseCommand->from_state = '';
-                $ResponseCommand->to_state = '';
+                if (isset($takeOver)) {
+                    $ResponseCommand = new \App\Commands\Ticket\ResponseUpdateCommand();
+                    $ResponseCommand->id = 0;
+                    $ResponseCommand->ticket_id = $ticket_id;
+                    $ResponseCommand->date = $takeOver->created_at;
+                    $ResponseCommand->from_user_id = $takeOver->user_id;
+                    $ResponseCommand->answer = "کاربر گرامی، هم اکنون تیکت شما توسط اپراتور $takeOver->user_id در حال بررسی است و به محض ارسال پاسخ توسط اپراتور، به شما پیامک ارسال خواهد شد.";
+                    $ResponseCommand->from_state = '';
+                    $ResponseCommand->to_state = '';
 
-                $ticketResponses->push($ResponseCommand);
+                    $ticketResponses->push($ResponseCommand);
+                }
             }
         }
 
