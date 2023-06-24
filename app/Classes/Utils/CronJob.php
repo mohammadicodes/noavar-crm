@@ -1,14 +1,18 @@
 <?php
 namespace Utils;
 
-
 class CronJobs
 {
+    public function getCronjobsTasksListDir() {
+        return $_SERVER["DOCUMENT_ROOT"] . "/storage/tasks/cronjobs/list/";
+    }
+
     public function createTaskWithURL($name, $url, $priority = "low", $allowed_runnig_hour_start = 0, $allowed_runnig_hour_end = 23, $cronfile_name_key_at_the_end = "", $cronjob_additional_Path = "")
     {
         // $priority = low, medium, high, instant
-
-        $cronjobPath = $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/cronjobs/core/" . $cronjob_additional_Path;
+        $cronjobsTasksListDir = $this->getCronjobsTasksListDir();
+        
+        $cronjobPath = $cronjobsTasksListDir . $cronjob_additional_Path;
         // for example: "/alisol_plugins/cronjobs/core/"
         // or
         // for example: "/alisol_plugins/cronjobs/core/sendsmslist_paused/(ads_sms_send_id-2-)/"
