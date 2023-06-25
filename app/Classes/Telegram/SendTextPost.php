@@ -15,13 +15,14 @@ class sendTextPost extends API
     {
         $url = $this->telegramServerURL . 'bot' . $this->token . '/sendMessage';
 
-        $params = 'chat_id=' . $chatID;
+        $params = [];
+        $params['chat_id'] = $chatID;
 
-        $params .= (trim($parseMode) != '') ? '&parse_mode=' . trim($parseMode) : '';
+        $params['parse_mode'] = trim($parseMode) != '' ? trim($parseMode) : '';
 
-        $params .= (trim($disableWebPagePreview) != 'false') ? '&disable_web_page_preview=' . trim($disableWebPagePreview) : '';
+        $params['disable_web_page_preview'] = trim($disableWebPagePreview) != 'false' ? trim($disableWebPagePreview) : '';
 
-        $params .= '&text=' . urlencode($text) . $other_parameters;
+        $params['text'] = urlencode($text) . $other_parameters;
 
         return [
             "url" => $url,
