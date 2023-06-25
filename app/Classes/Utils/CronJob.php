@@ -47,6 +47,8 @@ class CronJobs
             ".txt";
         // for example: "/home/noavar/webapps/noavar/alisol_plugins/cronjobs/core/job-2021110119560916357840916235-kavenegar-low-0(running_hour_range-0-23-).txt"
 
+        if(is_array($url)) $url = $url['url'];
+
         forceFilePutContents($cron_file_full_path, $url);
     }
 }
