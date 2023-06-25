@@ -16,6 +16,7 @@ class sendTextPost extends API
         $url = $this->telegramServerURL . 'bot' . $this->token . '/sendMessage';
 
         $params = [];
+        
         $params['chat_id'] = $chatID;
 
         $params['parse_mode'] = trim($parseMode) != '' ? trim($parseMode) : '';
