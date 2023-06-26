@@ -55,6 +55,9 @@ class SyncTraits extends Command
                     $fileContents = File::get($file);
                     $className = $this->getClassNameFromString($fileContents);
 
+                    if ($className == '')
+                        continue;
+
                     $reflectionClass = new \ReflectionClass($className);
                     $namespace = $reflectionClass->getNamespaceName();
                     $methods = $reflectionClass->getMethods();
@@ -72,7 +75,7 @@ class SyncTraits extends Command
 
                             $traitPath = $name . DIRECTORY_SEPARATOR . "Traits" . DIRECTORY_SEPARATOR . "$functionName.php";
 
-                            if (File::exists($traitPath)) {
+                            if (File::isFile($traitPath)) {
                                 $this->warn($traitPath . ' has exists.');
                                 exit;
                             }
@@ -89,15 +92,17 @@ class SyncTraits extends Command
 
                             // EOT;
 
-                            // pdd($methods);
-
-                            Artisan::call('make:trait', [
+                            $artisanParams = [
                                 'fileName' => $name,
                                 'content' => $functionContent,
                                 'name' => $functionName,
                                 'namespace' => $className,
                                 'traitPath' => $traitPath,
-                            ]);
+                            ];
+
+                            // pdd($artisanParams);
+
+                            Artisan::call('make:trait', $artisanParams);
 
                             $methodsName[] = $functionName;
 
@@ -117,9 +122,7 @@ class SyncTraits extends Command
                         }
                     }
 
-
-                    if ($i == 2)
-                        pdd();
+                    // pdd();
                 }
             }
         }
@@ -163,7 +166,24 @@ class SyncTraits extends Command
         return trim($trimmedContents);
     }
 
-    function addTraitsToClass($className, $traits)
+    protected function getAllClassInMethod($content): array
+    {
+        preg_match_all('/new\s+([^\s(]+)/', $content, $allNew);
+        preg_match_all('/([^\s]+)::/', $content, $allStatic);
+
+        $result = array_filter(
+            array_map(function ($item) {
+                return trim(str_replace(['"', "'", '(', ')', ':', ';'], '', $item));
+            }, array_unique(array_merge($allNew[1] ?? [], $allStatic[1] ?? []))),
+            function ($item) {
+                return !empty($item);
+            }
+        );
+
+        return $result;
+    }
+
+    protected function addTraitsToClass($className, $traits)
     {
         $reflectionClass = new \ReflectionClass($className);
         $methodStartLine = $reflectionClass->getStartLine();
@@ -188,7 +208,7 @@ class SyncTraits extends Command
         file_put_contents($filename, $updatedContent);
     }
 
-    function removeMethodsFromFile($className, $methodNames)
+    protected function removeMethodsFromFile($className, $methodNames)
     {
         $reflectionClass = new \ReflectionClass($className);
         $filename = $reflectionClass->getFileName();

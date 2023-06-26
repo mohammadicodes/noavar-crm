@@ -1,9 +1,9 @@
 <?php
 
-namespace {{ namespace }};
+namespace {{ name_space }};
 {{ uses }}
 
-{{ typeName }} {{ class }}{{ classType }}
+{{ typeName }} {{ class_name }}{{ classType }}
 {
 {{ properties }}
 
