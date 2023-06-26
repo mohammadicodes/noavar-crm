@@ -41,6 +41,8 @@ class MakeTrait extends \App\Console\CommandMaker
         $this->params['methods'] = $this->methods;
         $this->params['typeName'] = $this->typeName;
         $this->params['classType'] = '';
+        $this->params['name_space'] = $this->argument('namespace');
+        $this->params['class_name'] = $this->argument('name');
     }
 
     protected function getDefaultNamespace($rootNamespace)

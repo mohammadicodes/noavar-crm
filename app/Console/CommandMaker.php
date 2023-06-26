@@ -71,6 +71,8 @@ abstract class CommandMaker extends GeneratorCommand
         $this->params['methods'] = $this->methods;
         $this->params['typeName'] = $this->typeName;
         $this->params['classType'] = $this->type;
+        $this->params['name_space'] = $this->argument('namespace');
+        $this->params['class_name'] = $this->argument('name');
     }
 
     protected function replaceParam(&$stub)
