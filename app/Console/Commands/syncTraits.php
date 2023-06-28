@@ -36,11 +36,11 @@ class SyncTraits extends Command
     {
         $this->info('Synchronization traits ...');
         $folders = [
-            app_path('Classes'),
-            app_path('Commands'),
-            app_path('Handlers'),
+            // app_path('Classes'),
+            // app_path('Commands'),
+            // app_path('Handlers'),
             app_path('Queries'),
-            app_path('Repositories'),
+            // app_path('Repositories'),
         ];
         // $pattern = '/\bfunction\s+([^\(]+)\(([^\)]*)\)\s*{([^}]*)}/';
 
@@ -81,6 +81,18 @@ class SyncTraits extends Command
                             }
 
                             $functionContent = $this->getContentMethod($className, $functionName);
+                            $allClassInMethod = $this->getAllClassInMethod($functionContent);
+
+                            $getAllUseInThisClass = $this->getAllUse($this->getTopContentClass($className));
+
+                            if($getAllUseInThisClass && $allClassInMethod){
+                                $arr = array_intersect($allClassInMethod, array_map(function ($item) {
+                                    return basename($item);
+                                }, $allClassInMethod));
+                                pdd($getAllUseInThisClass, $allClassInMethod, $arr);
+                            }
+
+                            pdd($name, $getAllUseInThisClass);
 
                             // $modifiers = $this->getMethodModifiers($className, $functionName);
                             // $params = $this->getMethodParameters($className, $functionName);
@@ -166,6 +178,58 @@ class SyncTraits extends Command
         return trim($trimmedContents);
     }
 
+    protected function getContentClass($className)
+    {
+        $reflectionClass = new \ReflectionClass($className);
+        $methodStartLine = $reflectionClass->getStartLine();
+        $methodEndLine = $reflectionClass->getEndLine();
+
+        $filename = $reflectionClass->getFileName();
+        $fileContents = file_get_contents($filename);
+
+        $lines = explode("\n", $fileContents);
+        $methodLines = array_slice($lines, $methodStartLine - 1, $methodEndLine - $methodStartLine + 1);
+        $trimmedContents = trim(implode("\n", $methodLines));
+
+        // // Check if the first character is '{' and remove it
+        // if ($trimmedContents[0] === '{') {
+        //     $trimmedContents = substr($trimmedContents, 1);
+        // }
+
+        // // Check if the last character is '}' and remove it
+        // if ($trimmedContents[strlen($trimmedContents) - 1] === '}') {
+        //     $trimmedContents = substr($trimmedContents, 0, -1);
+        // }
+
+        return trim($trimmedContents);
+    }
+
+    protected function getTopContentClass($className)
+    {
+        $reflectionClass = new \ReflectionClass($className);
+        $methodStartLine = $reflectionClass->getStartLine();
+        $methodEndLine = $reflectionClass->getEndLine();
+
+        $filename = $reflectionClass->getFileName();
+        $fileContents = file_get_contents($filename);
+
+        $lines = explode("\n", $fileContents);
+        $methodLines = array_slice($lines, 0, $methodStartLine-1);
+        $trimmedContents = trim(implode("\n", $methodLines));
+
+        // // Check if the first character is '{' and remove it
+        // if ($trimmedContents[0] === '{') {
+        //     $trimmedContents = substr($trimmedContents, 1);
+        // }
+
+        // // Check if the last character is '}' and remove it
+        // if ($trimmedContents[strlen($trimmedContents) - 1] === '}') {
+        //     $trimmedContents = substr($trimmedContents, 0, -1);
+        // }
+
+        return trim($trimmedContents);
+    }
+
     protected function getAllClassInMethod($content): array
     {
         preg_match_all('/new\s+([^\s(]+)/', $content, $allNew);
@@ -181,6 +245,22 @@ class SyncTraits extends Command
         );
 
         return $result;
+    }
+
+    protected function getAllUse($content): array
+    {
+        preg_match_all('/use\s+([^\s;]+)/', $content, $allUses);
+
+        $result = array_filter(
+            array_map(function ($item) {
+                return trim(str_replace(['"', "'", '(', ')', ':', ';'], '', $item));
+            }, array_unique($allUses[1] ?? [])),
+            function ($item) {
+                return !empty($item);
+            }
+        );
+
+        return $result ?? [];
     }
 
     protected function addTraitsToClass($className, $traits)
