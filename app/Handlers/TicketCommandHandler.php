@@ -33,4 +33,11 @@ class TicketCommandHandler {
         $ticket->save();
         return $ticket->id;
 	}
+
+    public static function closeTicketsOlderThanDate($date)
+    {
+        return Ticket::whereRaw("DATEDIFF('{$date}', `updated_at`) > 1")
+            ->where('ticket_status', 'Replied')
+            ->update(['ticket.closed' => 1]);
+    }
 }

@@ -15,6 +15,11 @@ class ResponseQuery
         return Response::find($id);
     }
 
+    public function getLastResponse($tid)
+    {
+        return Response::where('ticket_id', $tid)->orderBy('id', 'desc')->first();
+    }
+
     public function countResponses($department_id, $closed)
     {
         return \DB::table('ti_response')
@@ -87,7 +92,8 @@ class ResponseQuery
             group by ti_response.ticket_id order by ti_ticket.id desc limit ?,? ", [$isClosed, join(',', (array) $department_id), $fromLimit, $perPage]);
     }
 
-    public function GetRefferedTickets($department_id) {
+    public function GetRefferedTickets($department_id)
+    {
         return \DB::select("SELECT
                                         ti_ticket.id as `id`,
                                         ti_response.id as `resp_id`,
