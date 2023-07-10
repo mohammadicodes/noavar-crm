@@ -19,6 +19,7 @@ class Response extends Model
         'from_user_id',
         'answer',
         'from_state',
-        'to_state'
+        'to_state',
+        'rate',
     ];
 }
