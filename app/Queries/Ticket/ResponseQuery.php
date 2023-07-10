@@ -50,7 +50,8 @@ class ResponseQuery
                 'ti_response.from_user_id',
                 'ti_response.answer',
                 'state_from.title AS from_state',
-                'state_to.title AS to_state'
+                'state_to.title AS to_state',
+                'ti_response.rate',
             )
             ->join('ti_state AS state_from', 'ti_response.from_state', '=', 'state_from.id')
             ->join('ti_state AS state_to', 'ti_response.to_state', '=', 'state_to.id')

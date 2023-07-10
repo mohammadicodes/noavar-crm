@@ -32,6 +32,8 @@ class TicketRepository
     public function getTicket( $tid ) {
 	    if($tid != 0) { // Todo: fix notice
 	        $Ticket = $this->findById($tid);
+            if(!isset($Ticket)) return null;
+            
 	        $result = collect($Ticket)->toArray();
 
     		$UserRepository = app(\App\Repositories\UserRepository::class);
