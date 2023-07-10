@@ -72,4 +72,9 @@ class ResponseRepository
         return $this->ResponseQuery->GetRefferedTickets($department_id);
     }
 
+    public function getLastResponse($tid)
+    {
+        return $this->ResponseQuery->getLastResponse($tid);
+    }
+
 }

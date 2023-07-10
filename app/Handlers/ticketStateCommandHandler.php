@@ -20,13 +20,5 @@ class ticketStateCommandHandler
         }
         return false;
     }
-
-    public static function closeTicketsOlderThanDate($date)
-    {
-        return ticketState::join('ticket', 'ticket.id', '=', 'ticket_state.ticket_id')
-            ->where('ticket_state.next_state', '=', 6)
-            ->whereRaw("DATEDIFF('{$date}', ti_ticket_state.date) > 1")
-            ->update(['ticket.closed' => 1]);
-    }
     
 }
