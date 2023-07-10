@@ -10,4 +10,5 @@ class ResponseCreateCommand {
     public $answer;
     public $from_state;
     public $to_state;
+    public $rate = 0;
 }
