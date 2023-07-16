@@ -142,3 +142,17 @@ function isJson($string) {
     json_decode($string);
     return (json_last_error() == JSON_ERROR_NONE);
 }
+
+// override this: laravel/framework/src/Illuminate/Foundation/helpers.php
+// to prevent conflict with WordPress
+function __($key = null, $replace = [], $locale = null){
+	if( is_array($replace) === false ){
+		return wp__($key, $replace);
+	}
+	
+	if (is_null($key)) {
+		return $key;
+	}
+
+	return trans($key, $replace, $locale);
+}
