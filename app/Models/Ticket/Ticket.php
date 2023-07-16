@@ -33,7 +33,8 @@ class Ticket extends Model
         'operator_editing',
         'ticket_type',
         'ticket_priority',
-        'ticket_status'
+        'ticket_status',
+        'comment'
     ];
     
     public function __construct(array $attributes = [])
