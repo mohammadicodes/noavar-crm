@@ -137,3 +137,8 @@ function forceFilePutContents($filepath, $message)
         echo "ERR: error writing '$message' to '$filepath', " . $e->getMessage();
     }
 }
+
+function isJson($string) {
+    json_decode($string);
+    return (json_last_error() == JSON_ERROR_NONE);
+}

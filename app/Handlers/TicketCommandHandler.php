@@ -38,6 +38,6 @@ class TicketCommandHandler {
     {
         return Ticket::whereRaw("DATEDIFF('{$date}', `updated_at`) > 1")
             ->where('ticket_status', 'Replied')
-            ->update(['ticket.closed' => 1]);
+            ->update(['ticket_status' => 'Closed']);
     }
 }
