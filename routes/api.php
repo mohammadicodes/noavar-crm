@@ -14,6 +14,362 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+//     return $request->user();
+// });
+
+Route::group(['middleware' => ['json.response']], function () {
+    
+    // نسخه 1
+    Route::group(['prefix' => '/v1'], function () {
+        
+        // کاربران (users)
+        Route::group(['prefix' => '/users'], function () {
+            
+            // یک کاربر میهمان (بدون توکن) (guest)
+            Route::group(['prefix' => '/guest'], function () {    
+            
+                // احراز هویت و گرفتن مجوزهای کاربر میهمان (auth)
+                Route::group(['prefix' => '/auth'], function () {
+                    
+                    // اقدامات ورود به حساب برای احراز هویت کاربر میهمان (signin)
+                    Route::group(['prefix' => '/signin'], function () {
+                        
+                        // ارسال یوزرنیم(شماره موبایل) جهت شروع عملیات ورود توسط کاربر میهمان
+                        // TODO: FAQ
+                        // users/guest/auth/signin/enterUsername
+                        Route::post('/enterUsername', function (Request $request) {
+                            // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php");
+                        });
+                        
+                        // ارسال پسورد(کد پیامک شده) برای گرفتن توکن احراز هویت توسط کاربر میهمان
+                        // TODO: FAQ
+                        // users/guest/auth/signin/enterPassword
+                        Route::post('/enterPassword', function (Request $request) {
+                            // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php");
+                        });
+                    
+                    });
+                    
+                
+                    // مجوزهای کاربر میهمان (permissions)
+                    Route::group(['prefix' => '/permissions'], function () {
+                        
+                        // گرفتن لیست مجوزهای صاحب یک آی پی بعنوان یک کاربر میهمان
+                        // TODO: FAQ
+                        // users/guest/auth/permissions/all
+                        Route::get('/all', function (Request $request) {
+                            // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
+                        });
+                        
+                        // گرفتن فینگرپرینت های واقعی سرور بعنوان یک کاربر میهمان
+                        // https://npub.ir/FAQ/?284
+                        // users/guest/auth/permissions/sslRealFingerprints
+                        Route::get('/sslRealFingerprints', function (Request $request) {
+                            require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
+                        });
+                        
+                    });
+                    
+                    
+                });
+                
+            });
+            
+            // TODO: 
+            // add middleware for all routes inside {userID} to validate token and compare $userID provided by URL with $userID extracted from token
+            // Route::group(['middleware' => ['validate.token']], function () {
+                
+                // یک کاربر احراز هویت شده (با توکن) (userID)
+                Route::group(['prefix' => '/{userID}'], function () {
+                    
+                    // احراز هویت و گرفتن مجوزهای کاربر لاگین شده (auth)
+                    Route::group(['prefix' => '/auth'], function () {
+                        
+                        // اقدامات خروج از حساب کاربر احراز هویت شده (signout)
+                        Route::group(['prefix' => '/signout'], function () {
+                            
+                            // ارسال درخواست خروج و انقضای توکن احراز هویت توسط کاربر
+                            // TODO: FAQ
+                            // users/{userID}/auth/signout/perform
+                            Route::get('/perform', function (Request $request, $userID) {
+                                // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php");
+                            });
+                        
+                        });
+                        
+                    });
+                    
+                    // پروفایل یک کاربر (profile)
+                    Route::group(['prefix' => '/profile'], function () {
+                        
+                        // مشخصات پروفایل یک کاربر (details):
+                        Route::group(['prefix' => '/details'], function () {
+                            
+                            // گرفتن مشخصات پروفایل یک کاربر
+                            // https://npub.ir/FAQ/?302
+                            // users/{userID}/profile/details/get
+                            Route::get('/get', function (Request $request, $userID) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php");
+                            });
+                            
+                        });
+                        
+                    });
+                    
+                    // کتاب های الکترونیکی یک کاربر (ebooks)
+                    Route::group(['prefix' => '/ebooks'], function () {
+                        
+                        // تمام کتاب های الکترونیکی یک کاربر (all)
+                        Route::group(['prefix' => '/all'], function () {
+                            
+                            // گرفتن "مشخصات کلی" تمام کتاب های الکترونیکی کاربر
+                            // https://npub.ir/FAQ/?291
+                            // users/{userID}/ebooks/{ebookID}/general
+                            Route::post('/general', function (Request $request, $userID) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getAllEbooks/ForSpecificUser/get.php");
+                            });
+                    
+                        });
+                        
+                        // یکی از کتاب های الکترونیکی یک کاربر (ebookID):
+                        Route::group(['prefix' => '/{ebookID}'], function () {
+                            
+                            // گرفتن "مشخصات کلی" یکی از کتاب الکترونیکی یک کاربر
+                            // https://npub.ir/FAQ/?292
+                            Route::post('/general', function (Request $request, $userID, $ebookID) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/general/get.php");
+                            });
+                            
+                            // گرفتن "فهرست" یکی از کتاب الکترونیکی یک کاربر
+                            // https://npub.ir/FAQ/?293
+                            Route::post('/toc', function (Request $request, $userID, $ebookID) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/toc/get.php");
+                            });
+                            
+                            // گرفتن "نتایج جستجو" در یکی از کتاب الکترونیکی یک کاربر
+                            // https://npub.ir/FAQ/?295
+                            Route::post('/search', function (Request $request, $userID, $ebookID) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/search/get.php");
+                            });
+                            
+                            // صفحات یکی از کتاب های الکترونیکی یک کاربر
+                            Route::group(['prefix' => '/pages'], function () {
+                                
+                                // یکی از صفحات یکی از کتاب های الکترونیکی یک کاربر
+                                Route::group(['prefix' => '/{pageID}'], function () {
+                                    
+                                    // گرفتن "محتوای یکی از صفحات" یکی از کتاب الکترونیکی یک کاربر
+                                    // https://npub.ir/FAQ/?295
+                                    Route::post('/imageContent', function (Request $request, $userID, $ebookID, $pageID) {
+                                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/page/get.php");
+                                    });
+                                    
+                                });
+                                
+                            });
+                            
+                            // شخص سازی های کاربر در یک کتاب الکترونیکی یک کاربر
+                            Route::group(['prefix' => '/userCustomizations'], function () {
+                                
+                                // گرفتن "شخصی سازی های کاربر" یکی از کتاب الکترونیکی کاربر
+                                // https://npub.ir/FAQ/?296
+                                Route::post('/get', function (Request $request, $userID, $ebookID) {
+                                    require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/usermetas/get.php");
+                                });
+                                
+                                // ست کردن "شخصی سازی کاربر" برای یکی از کتاب الکترونیکی کاربر
+                                // https://npub.ir/FAQ/?298
+                                Route::post('/set', function (Request $request, $userID, $ebookID) {
+                                    require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/setEbookDetails/ForSpecificUser/usermetas/get.php");
+                                });
+                                
+                            });
+                        });
+                    
+                    });
+                    
+                    // دوره/کورس های یک کاربر (کلاس آنلاین و دوره ویدیویی) (courses)
+                    Route::group(['prefix' => '/courses'], function () {
+                        
+                        // تمام دوره های کاربر (all)
+                        Route::group(['prefix' => '/all'], function () {
+                            
+                            // گرفتن "مشخصات کلی" تمام دوره های کاربر
+                            // https://npub.ir/FAQ/?205
+                            // users/{userID}/courses/all/general
+                            Route::post('/general', function (Request $request, $userID) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/classes/get_user_all_courses/get.php");
+                            });
+                    
+                        });
+                        
+                        // یکی از دوره های کاربر (courseID)
+                        Route::group(['prefix' => '/{courseID}'], function () {
+                            
+                            // گرفتن "مشخصات کلی" یکی از دوره های یک کاربر
+                            // TODO: Should be implemented if it's necessary.
+                            // users/{userID}/courses/{courseID}/general
+                            Route::post('/general', function (Request $request, $userID, $courseID) {
+                                // TODO: Should be implemented if it's necessary.
+                            });
+                            
+                            // ویدیوهای یکی از دوره های کاربر (videos)
+                            Route::group(['prefix' => '/videos'], function () {
+                                
+                                // تمام ویدیوهای یکی از دوره های کاربر (all)
+                                Route::group(['prefix' => '/all'], function () {
+                                    
+                                    // گرفتن "مشخصات و لینک" تمام ویدیوهای یکی از دوره های یک کاربر 
+                                    // https://npub.ir/FAQ/?206
+                                    // users/{userID}/courses/{courseID}/videos/all/details
+                                    Route::post('/details', function (Request $request, $userID, $courseID) {
+                                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/classes/get_user_course_videos/get.php");
+                                    });
+                                    
+                                });
+                                
+                            });
+                        });
+                        
+                    });
+                    
+                    // ویدیوهای یک کاربر (videos):
+                    Route::group(['prefix' => '/videos'], function () {
+                        
+                        // یکی از ویدیوهای یک کاربر (videoToken)
+                        Route::group(['prefix' => '/{videoToken}'], function () {
+                            
+                            // درخواست بررسی مجوز مشاهده فایل برای یکی از ویدیوهای یک کاربر
+                            // https://npub.ir/FAQ/?207
+                            // users/{userID}/videos/{videoToken}/requestFilePermission
+                            Route::post('/requestFilePermission', function (Request $request, $userID, $videoToken) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/videos/request-file-permission/get.php");
+                            });
+                            
+                        });
+                        
+                    });
+                    
+                });
+            
+            
+            // });
+                
+        });
+
+
+        // اپلیکیشن های اندروید و ویندوز (apps)
+        Route::group(['prefix' => '/apps'], function () {
+        
+            // لاگ ها (logs)
+            Route::group(['prefix' => '/logs'], function () {
+                
+                // اپلیکیشن اندروید (android)
+                Route::group(['prefix' => '/android'], function () {
+                    
+                    // ارسال لاگ اپلیکیشن اندروید
+                    // https://npub.ir/FAQ/?313
+                    // apps/logs/android/submitNew
+                    Route::any('/submitNew', function (Request $request) {
+                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/logger.php");
+                    });
+                    
+                });
+                
+                // اپلیکیشن ویندوز (windows)
+                Route::group(['prefix' => '/windows'], function () {
+                    
+                    // ارسال لاگ اپلیکیشن ویندوز
+                    // https://npub.ir/FAQ/?314
+                    // apps/logs/windows/submitNew
+                    Route::any('/submitNew', function (Request $request) {
+                        require_once($_SERVER["DOCUMENT_ROOT"] . "/v/logger.php");
+                    });
+                    
+                });
+                
+            });
+            
+            // فیدبک ها (feedbacks)
+            Route::group(['prefix' => '/feedbacks'], function () {
+                
+                // اپلیکیشن اندروید (android)
+                Route::group(['prefix' => '/android'], function () {
+                    
+                    // ارسال فیدبک اپلیکیشن اندروید
+                    // https://npub.ir/FAQ/?315
+                    // apps/feedbacks/android/submitNew
+                    Route::any('/submitNew', function (Request $request) {
+                        // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/logger.php");
+                    });
+                    
+                });
+                
+                // اپلیکیشن ویندوز (windows)
+                Route::group(['prefix' => '/windows'], function () {
+                    
+                    // ارسال فیدبک اپلیکیشن ویندوز
+                    // https://npub.ir/FAQ/?316
+                    // apps/feedbacks/windows/submitNew
+                    Route::any('/submitNew', function (Request $request) {
+                        // require_once($_SERVER["DOCUMENT_ROOT"] . "/v/logger.php");
+                    });
+                    
+                });
+                
+            });
+            
+            // سوالات متداول (faqs)
+            Route::group(['prefix' => '/faqs'], function () {
+                
+                // گرفتن تمام سوالات متداول
+                // TODO: FAQ
+                // apps/faqs/all
+                Route::any('/all', function (Request $request) {
+                    // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/android-version-control/api.php");
+                });
+                
+            });
+            
+            // مدیریت نسخه (versionControl)
+            Route::group(['prefix' => '/versionControl'], function () {
+                
+                // آپدیتر (updater)
+                Route::group(['prefix' => '/updater'], function () {
+                    
+                    // آپدیتر اپلیکیشن اندروید
+                    // https://npub.ir/FAQ/?310
+                    // apps/versionControl/updater/android
+                    Route::any('/android', function (Request $request) {
+                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/android-version-control/api.php");
+                    });
+                    
+                    // آپدیتر اپلیکیشن ویندوز
+                    // https://npub.ir/FAQ/?311
+                    // apps/versionControl/updater/windows
+                    Route::any('/windows', function (Request $request) {
+                        
+                        /*
+                        TODO:
+                            Old API should be moved to the laravel-core by Ali Qorbani
+                            Then, route laravel api router "user/app/windows/versionControl" to the moved code
+                        */
+                        
+                        $oldTempURL = str_replace($request->url(), "/alisol_plugins/CRM1/api/check-update", $request->fullUrl());
+                        $client = new GuzzleHttp\Client(['base_uri' => "https://".$request->getHost()]);
+                        $res = $client->request('GET', $oldTempURL, ['allow_redirects' => true]);
+                        return (string)$res->getBody();
+                        
+                    });
+                
+                });
+                
+            });
+            
+        });
+        
+        
+    });
+    
 });
