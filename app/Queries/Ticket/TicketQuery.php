@@ -48,6 +48,12 @@ class TicketQuery
         $enumValues = str_replace(['["set(', 'enum(', '"', ')', ']', '['], '', $enumValues);
         $enumValues = explode(',', $enumValues);
 
+        $index = array_search("'Reviewing'", $enumValues, false);
+        if ($index !== false) {
+            unset($enumValues[$index]);
+            array_unshift($enumValues, "'Reviewing'");
+        }
+
         return join(',', array_map('trim', $enumValues));
     }
 
@@ -280,4 +286,8 @@ class TicketQuery
         return Ticket::where('user_id', $user_id)->where('ticket_status', 'Replied')->count();
     }
 
+    public function countReviewingTicket($user_id)
+    {
+        return Ticket::where('user_id', $user_id)->where('ticket_status', 'Reviewing')->count();
+    }
 }
