@@ -119,5 +119,9 @@ class TicketRepository
     public function countOpenTicket($user_id) {
         return $this->TicketQuery->countOpenTicket($user_id);
     }
+
+    public function countReviewingTicket($user_id) {
+        return $this->TicketQuery->countReviewingTicket($user_id);
+    }
     
 }
