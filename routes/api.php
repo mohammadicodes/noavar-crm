@@ -51,7 +51,7 @@ Route::group(['middleware' => ['json.response']], function () {
                     
                     });
                     
-                
+                    
                     // مجوزهای کاربر میهمان (permissions)
                     Route::group(['prefix' => '/permissions'], function () {
                         
@@ -60,13 +60,6 @@ Route::group(['middleware' => ['json.response']], function () {
                         // users/guest/auth/permissions/all
                         Route::get('/all', function (Request $request) {
                             // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
-                        });
-                        
-                        // گرفتن فینگرپرینت های واقعی سرور بعنوان یک کاربر میهمان
-                        // https://npub.ir/FAQ/?284
-                        // users/guest/auth/permissions/sslRealFingerprints
-                        Route::get('/sslRealFingerprints', function (Request $request) {
-                            require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
                         });
                         
                     });
@@ -265,29 +258,72 @@ Route::group(['middleware' => ['json.response']], function () {
             // لاگ ها (logs)
             Route::group(['prefix' => '/logs'], function () {
                 
-                // اپلیکیشن اندروید (android)
-                Route::group(['prefix' => '/android'], function () {
+                // لاگ های عادی (normal)
+                Route::group(['prefix' => '/normal'], function () {
                     
-                    // ارسال لاگ اپلیکیشن اندروید
-                    // https://npub.ir/FAQ/?313
-                    // apps/logs/android/submitNew
-                    Route::any('/submitNew', function (Request $request) {
-                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/logger.php");
+                    // اپلیکیشن اندروید (android)
+                    Route::group(['prefix' => '/android'], function () {
+                        
+                        // ارسال لاگ عادی جدید در اپلیکیشن اندروید
+                        // https://npub.ir/FAQ/?313
+                        // apps/logs/normal/android/submitNew
+                        Route::any('/submitNew', function (Request $request) {
+                            require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/logger.php");
+                        });
+                        
+                    });
+                    
+                    // اپلیکیشن ویندوز (windows)
+                    Route::group(['prefix' => '/windows'], function () {
+                        
+                        // ارسال لاگ عادی جدید در اپلیکیشن ویندوز
+                        // https://npub.ir/FAQ/?314
+                        // apps/logs/normal/windows/submitNew
+                        Route::any('/submitNew', function (Request $request) {
+                            require_once($_SERVER["DOCUMENT_ROOT"] . "/v/logger.php");
+                        });
+                        
                     });
                     
                 });
                 
-                // اپلیکیشن ویندوز (windows)
-                Route::group(['prefix' => '/windows'], function () {
                     
-                    // ارسال لاگ اپلیکیشن ویندوز
-                    // https://npub.ir/FAQ/?314
-                    // apps/logs/windows/submitNew
-                    Route::any('/submitNew', function (Request $request) {
-                        require_once($_SERVER["DOCUMENT_ROOT"] . "/v/logger.php");
+                // ارور لاگ ها (error)
+                Route::group(['prefix' => '/error'], function () {
+                    
+                    // خطاهای جاوا اسکریپتی وب ویو (javascript)
+                    Route::group(['prefix' => '/javascript'], function () {
+                        
+                        // اپلیکیشن اندروید (android)
+                        Route::group(['prefix' => '/android'], function () {
+                            
+                            // ارسال ارور لاگ جدید جاوا اسکریپتی وب ویو در اپلیکیشن اندروید
+                            // https://npub.ir/FAQ/?321
+                            // apps/logs/error/javascript/android/submitNew
+                            Route::any('/submitNew', function (Request $request) {
+                                $platform = 'android';
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/koorosh/on-error-receiver/index.php");
+                            });
+                            
+                        });
+                        
+                        // اپلیکیشن ویندوز (windows)
+                        Route::group(['prefix' => '/windows'], function () {
+                            
+                            // ارسال ارور لاگ جدید جاوا اسکریپتی وب ویو در اپلیکیشن ویندوز
+                            // https://npub.ir/FAQ/?322
+                            // apps/logs/error/javascript/windows/submitNew
+                            Route::any('/submitNew', function (Request $request) {
+                                $platform = 'windows';
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/koorosh/on-error-receiver/index.php");
+                            });
+                            
+                        });
+                        
                     });
                     
                 });
+                
                 
             });
             
@@ -366,6 +402,24 @@ Route::group(['middleware' => ['json.response']], function () {
                 });
                 
             });
+            
+            // درخواست های عمومی
+            Route::group(['prefix' => '/public'], function () {
+                
+                // درخواست های عمومی برای گرفتن اطلاعات
+                Route::group(['prefix' => '/get'], function () {
+                    
+                    // گرفتن فینگرپرینت های واقعی سرتیفیکیت سرور نوآور
+                    // https://npub.ir/FAQ/?284
+                    // apps/public/get/sslCertificateRealFingerprints
+                    Route::get('/sslCertificateRealFingerprints', function (Request $request) {
+                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
+                    });
+                    
+                });
+                
+            });
+            
             
         });
         
