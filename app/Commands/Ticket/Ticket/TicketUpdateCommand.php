@@ -24,4 +24,5 @@ class TicketUpdateCommand {
     public $ticket_priority;
     public $ticket_status;
     public $comment;
+    public $rating_level;
 }

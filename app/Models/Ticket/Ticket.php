@@ -34,6 +34,7 @@ class Ticket extends Model
         'ticket_type',
         'ticket_priority',
         'ticket_status',
+        'rating_level',
         'comment'
     ];
     
