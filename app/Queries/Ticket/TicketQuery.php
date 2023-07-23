@@ -267,7 +267,8 @@ class TicketQuery
                 'ti_ticket.ticket_priority',
                 'ti_ticket.ticket_type',
                 'ti_ticket_state.date as sdate',
-                'ti_ticket.ticket_status'
+                'ti_ticket.ticket_status',
+                'ti_ticket.rating_level',
             )
             ->leftJoin('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
