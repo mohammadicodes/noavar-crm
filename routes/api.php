@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
-Route::group(['middleware' => ['json.response']], function () {
+Route::group(['middleware' => ['api.json.response','api.request.info.requests']], function () {
     
     // نسخه 1
     Route::group(['prefix' => '/v1'], function () {
@@ -36,17 +36,17 @@ Route::group(['middleware' => ['json.response']], function () {
                     Route::group(['prefix' => '/signin'], function () {
                         
                         // ارسال یوزرنیم(شماره موبایل) جهت شروع عملیات ورود توسط کاربر میهمان
-                        // TODO: FAQ
+                        // https://npub.ir/FAQ/?329
                         // users/guest/auth/signin/enterUsername
                         Route::post('/enterUsername', function (Request $request) {
-                            // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php");
+                            require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterUsername/get.php");
                         });
                         
                         // ارسال پسورد(کد پیامک شده) برای گرفتن توکن احراز هویت توسط کاربر میهمان
-                        // TODO: FAQ
+                        // https://npub.ir/FAQ/?330
                         // users/guest/auth/signin/enterPassword
                         Route::post('/enterPassword', function (Request $request) {
-                            // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php");
+                            require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterPassword/get.php");
                         });
                     
                     });
@@ -71,7 +71,7 @@ Route::group(['middleware' => ['json.response']], function () {
             
             // TODO: 
             // add middleware for all routes inside {userID} to validate token and compare $userID provided by URL with $userID extracted from token
-            // Route::group(['middleware' => ['validate.token']], function () {
+            Route::group(['middleware' => ['api.validate.token']], function () {
                 
                 // یک کاربر احراز هویت شده (با توکن) (userID)
                 Route::group(['prefix' => '/{userID}'], function () {
@@ -185,7 +185,7 @@ Route::group(['middleware' => ['json.response']], function () {
                     // دوره/کورس های یک کاربر (کلاس آنلاین و دوره ویدیویی) (courses)
                     Route::group(['prefix' => '/courses'], function () {
                         
-                        // تمام دوره های کاربر (all)
+                        // تمام دوره های یک کاربر (all)
                         Route::group(['prefix' => '/all'], function () {
                             
                             // گرفتن "مشخصات کلی" تمام دوره های کاربر
@@ -197,7 +197,7 @@ Route::group(['middleware' => ['json.response']], function () {
                     
                         });
                         
-                        // یکی از دوره های کاربر (courseID)
+                        // یکی از دوره های یک کاربر (courseID)
                         Route::group(['prefix' => '/{courseID}'], function () {
                             
                             // گرفتن "مشخصات کلی" یکی از دوره های یک کاربر
@@ -230,7 +230,7 @@ Route::group(['middleware' => ['json.response']], function () {
                     // ویدیوهای یک کاربر (videos):
                     Route::group(['prefix' => '/videos'], function () {
                         
-                        // یکی از ویدیوهای یک کاربر (videoToken)
+                        // یکی از ویدیوهای یک کاربر ( {videoToken} )
                         Route::group(['prefix' => '/{videoToken}'], function () {
                             
                             // درخواست بررسی مجوز مشاهده فایل برای یکی از ویدیوهای یک کاربر
@@ -244,10 +244,51 @@ Route::group(['middleware' => ['json.response']], function () {
                         
                     });
                     
+                    // کوئیزهای یک کاربر (quizzes):
+                    Route::group(['prefix' => '/quizzes'], function () {
+                        
+                        // تمام کوئیز های یک کاربر (all)
+                        Route::group(['prefix' => '/all'], function () {
+                            
+                            // گرفتن "مشخصات کلی" تمام کوئیز های یک کاربر
+                            // https://npub.ir/FAQ/?332
+                            // users/{userID}/quizzes/all/general
+                            Route::post('/general', function (Request $request, $userID) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/quiz.php");
+                            });
+                    
+                        });
+                        
+                        
+                        // یکی از کوئیزهای یک کاربر ( {quizID} )
+                        Route::group(['prefix' => '/{quizID}'], function () {
+                            
+                            // گرفتن لینک یکی از کوئیز های یک کاربر
+                            // https://npub.ir/FAQ/?333
+                            // users/{userID}/quizzes/{quizID}/link
+                            Route::post('/link', function (Request $request, $userID, $quizID) {
+                                $userToken = $request->input('userToken');
+                                $quizHash = $request->input('hash');
+                                return [
+                                    "result" => [
+                                        "link" => 'https://noavarpub.com/v/quiz_prepare.php?hash='.$quizHash.'&token='.$userToken.'',
+                                    ],
+                                    "msg" => "",
+                                    "code" => 200,
+                                    "status" => true,
+                                    "token" => $userToken,
+                                ];
+                            });
+                            
+                        });
+                        
+                        
+                    });
+                    
                 });
             
             
-            // });
+            });
                 
         });
 
@@ -333,11 +374,11 @@ Route::group(['middleware' => ['json.response']], function () {
                 // اپلیکیشن اندروید (android)
                 Route::group(['prefix' => '/android'], function () {
                     
-                    // ارسال فیدبک اپلیکیشن اندروید
-                    // https://npub.ir/FAQ/?315
+                    // ارسال فیدبک جدید اپلیکیشن اندروید
+                    // https://npub.ir/FAQ/?325
                     // apps/feedbacks/android/submitNew
-                    Route::any('/submitNew', function (Request $request) {
-                        // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/logger.php");
+                    Route::post('/submitNew', function (Request $request) {
+                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/android_feedback.php");
                     });
                     
                 });
@@ -345,11 +386,11 @@ Route::group(['middleware' => ['json.response']], function () {
                 // اپلیکیشن ویندوز (windows)
                 Route::group(['prefix' => '/windows'], function () {
                     
-                    // ارسال فیدبک اپلیکیشن ویندوز
-                    // https://npub.ir/FAQ/?316
+                    // ارسال فیدبک جدید اپلیکیشن ویندوز
+                    // https://npub.ir/FAQ/?327
                     // apps/feedbacks/windows/submitNew
-                    Route::any('/submitNew', function (Request $request) {
-                        // require_once($_SERVER["DOCUMENT_ROOT"] . "/v/logger.php");
+                    Route::post('/submitNew', function (Request $request) {
+                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/feedbacks/windows/submitNew/get.php");
                     });
                     
                 });
@@ -360,11 +401,9 @@ Route::group(['middleware' => ['json.response']], function () {
             Route::group(['prefix' => '/faqs'], function () {
                 
                 // گرفتن تمام سوالات متداول
-                // TODO: FAQ
+                // https://npub.ir/FAQ/?331
                 // apps/faqs/all
-                Route::any('/all', function (Request $request) {
-                    // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/android-version-control/api.php");
-                });
+                Route::resource('/all', Noavarpub\Crm\Faq::class );
                 
             });
             
@@ -384,20 +423,23 @@ Route::group(['middleware' => ['json.response']], function () {
                     // آپدیتر اپلیکیشن ویندوز
                     // https://npub.ir/FAQ/?311
                     // apps/versionControl/updater/windows
-                    Route::any('/windows', function (Request $request) {
+                    Route::any( '/windows', [ Noavarpub\Crm\UpdateChecker::class, 'check_user_update' ] )->name( 'api-check-update' );
+                    
+                    
+                    // Route::any('/windows0', function (Request $request) {
                         
-                        /*
-                        TODO:
-                            Old API should be moved to the laravel-core by Ali Qorbani
-                            Then, route laravel api router "user/app/windows/versionControl" to the moved code
-                        */
+                    //     /*
+                    //     TODO:
+                    //         Old API should be moved to the laravel-core by Ali Qorbani
+                    //         Then, route laravel api router "user/app/windows/versionControl" to the moved code
+                    //     */
                         
-                        $oldTempURL = str_replace($request->url(), "/alisol_plugins/CRM1/api/check-update", $request->fullUrl());
-                        $client = new GuzzleHttp\Client(['base_uri' => "https://".$request->getHost()]);
-                        $res = $client->request('GET', $oldTempURL, ['allow_redirects' => true]);
-                        return (string)$res->getBody();
+                    //     $oldTempURL = str_replace($request->url(), "/alisol_plugins/CRM1/api/check-update", $request->fullUrl());
+                    //     $client = new GuzzleHttp\Client(['base_uri' => "https://".$request->getHost()]);
+                    //     $res = $client->request('GET', $oldTempURL, ['allow_redirects' => true]);
+                    //     return (string)$res->getBody();
                         
-                    });
+                    // });
                 
                 });
                 
@@ -414,6 +456,13 @@ Route::group(['middleware' => ['json.response']], function () {
                     // apps/public/get/sslCertificateRealFingerprints
                     Route::get('/sslCertificateRealFingerprints', function (Request $request) {
                         require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
+                    });
+                    
+                    // چک کردن کانکشن به سرور نوآور
+                    // https://npub.ir/FAQ/?328
+                    // apps/public/get/connectionChecker
+                    Route::get('/connectionChecker', function (Request $request) {
+                        return ["result" => "ok"];
                     });
                     
                 });
