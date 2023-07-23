@@ -18,6 +18,25 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
+Route::get('/', function (Request $request) {
+    return [
+        "result" => [
+            [
+                "title" => "لیست تمام ای.پی.آی های قابل استفاده در نرم‌افزار",
+                "url" => "https://npub.ir/FAQ/?312",
+            ],
+            [
+                "title" => "لیست تمام ای.پی.آی های سایت شامل نرم‌افزار و غیره",
+                "url" => "https://npub.ir/FAQ/?301",
+            ],
+        ],
+        "msg" => "Please read documents first to use APIs.",
+        "code" => 200,
+        "status" => true,
+        "token" => null,
+    ];
+});
+
 Route::group(['middleware' => ['api.json.response','api.request.info.requests']], function () {
     
     // نسخه 1
@@ -56,11 +75,21 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                     Route::group(['prefix' => '/permissions'], function () {
                         
                         // گرفتن لیست مجوزهای صاحب یک آی پی بعنوان یک کاربر میهمان
-                        // TODO: FAQ
+                        // https://npub.ir/FAQ/?335
                         // users/guest/auth/permissions/all
-                        Route::get('/all', function (Request $request) {
-                            // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
-                        });
+                        Route::post( '/all', function (Request $request) {
+                			$params            = [ 'to_json' => true ];
+                			$params['user_id'] = null;
+                			$params['ip']      = input( 'ip', request_p()->getIp() );
+                
+                			( new Noavarpub\Crm\Users() )->user_permissions( $params );
+                		} )->name( 'api-current-user-orders' );
+                        
+                        
+                        // Route::get('/all', function (Request $request) {
+                        //     // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
+                        // });
+                        
                         
                     });
                     
@@ -69,8 +98,7 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                 
             });
             
-            // TODO: 
-            // add middleware for all routes inside {userID} to validate token and compare $userID provided by URL with $userID extracted from token
+            // TODO: Validate token with database and Compare $userID provided by URL with $userID extracted from token
             Route::group(['middleware' => ['api.validate.token']], function () {
                 
                 // یک کاربر احراز هویت شده (با توکن) (userID)
@@ -79,17 +107,44 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                     // احراز هویت و گرفتن مجوزهای کاربر لاگین شده (auth)
                     Route::group(['prefix' => '/auth'], function () {
                         
-                        // اقدامات خروج از حساب کاربر احراز هویت شده (signout)
+                        // اقدامات خروج از حساب کاربر لاگین شده (signout)
                         Route::group(['prefix' => '/signout'], function () {
                             
                             // ارسال درخواست خروج و انقضای توکن احراز هویت توسط کاربر
                             // TODO: FAQ
                             // users/{userID}/auth/signout/perform
-                            Route::get('/perform', function (Request $request, $userID) {
-                                // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php");
-                            });
+                            Route::get( '/perform', function () {
+                				return ( new Noavarpub\Crm\Customers() )->logout_by_token( [] );
+                			} )->name( 'api-logout' );
+                			
+                			// Route::get('/perform', function (Request $request, $userID) {
+                			    // ...
+                            // });
                         
                         });
+                            
+                        // مجوزهای کاربر لاگین شده (permissions)
+                        Route::group(['prefix' => '/permissions'], function () {
+                            
+                            // گرفتن همه مجوزها بر اساس آی پی و یوزرآیدی کاربر لاگین شده
+                            // https://npub.ir/FAQ/?336
+                            // users/{userID}/auth/permissions/all
+                            Route::post( '/all', function (Request $request, $userID) {
+                    			$params            = [ 'to_json' => true ];
+                    			$params['user_id'] = $userID;
+                    			$params['ip']      = input( 'ip', request_p()->getIp() );
+                    
+                    			( new Noavarpub\Crm\Users() )->user_permissions( $params );
+                    		} )->name( 'api-current-user-orders' );
+                            
+                            
+                            // Route::get('/all', function (Request $request) {
+                            //     // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
+                            // });
+                            
+                            
+                        });
+                        
                         
                     });
                     
@@ -105,6 +160,11 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                             Route::get('/get', function (Request $request, $userID) {
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php");
                             });
+                            
+                            // آپدیت کردن مشخصات پروفایل یک کاربر
+                            // https://npub.ir/FAQ/?338
+                            // users/{userID}/profile/details/set
+                            Route::post( '/set', [ Noavarpub\Crm\Users::class, 'update_user_detail' ] )->name( 'api-update-user-detail' );
                             
                         });
                         
@@ -200,11 +260,18 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                         // یکی از دوره های یک کاربر (courseID)
                         Route::group(['prefix' => '/{courseID}'], function () {
                             
-                            // گرفتن "مشخصات کلی" یکی از دوره های یک کاربر
+                            // گرفتن (مشخصات کلی) یکی از دوره های یک کاربر
                             // TODO: Should be implemented if it's necessary.
                             // users/{userID}/courses/{courseID}/general
                             Route::post('/general', function (Request $request, $userID, $courseID) {
                                 // TODO: Should be implemented if it's necessary.
+                            });
+                            
+                            // گرفتن (ریز مشخصات کامل) یکی از دوره های یک کاربر
+                            // https://npub.ir/FAQ/?275
+                            // users/{userID}/courses/{courseID}/details
+                            Route::get('/details', function (Request $request, $userID, $courseID) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/classes/class_details/get.php");
                             });
                             
                             // ویدیوهای یکی از دوره های کاربر (videos)
@@ -445,7 +512,7 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                 
             });
             
-            // درخواست های عمومی
+            // درخواست های عمومی (public)
             Route::group(['prefix' => '/public'], function () {
                 
                 // درخواست های عمومی برای گرفتن اطلاعات
@@ -469,6 +536,40 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                 
             });
             
+            // دیپ لینک ها (deepLinks)
+            Route::group(['prefix' => '/deepLinks'], function () {
+                
+                // گرفتن لینک دیکریپت شده داخل دیپ لینک ارسال شده به نرم افزار
+                // https://npub.ir/FAQ/?339
+                // app/deepLinks/redirectToUrl
+                Route::post('/redirectToUrl', function (Request $request) {
+                    
+                    require_once($_SERVER['DOCUMENT_ROOT'].'/alisol_plugins/vafaei/vfConf.php');
+                    $url = str_replace('@','+',urldecode(validPostParams('url')));
+                    $decrypt = AESdecrypt(base64_decode($url));
+                    $token = '';
+                    if(isset($_GET['token'])){
+                        $token = 'token='.$_GET['token'];
+                        if(strpos( $decrypt, '&' ) !== false){
+                            $decrypt .='&'.$token;
+                        }else{
+                              $decrypt .='?'.$token;
+                        }
+                    }
+                    $link = "https://noavarpub.com/".$decrypt;
+                    return [
+                        "result" => [
+                            "link" => $link,
+                        ],
+                        "msg" => "",
+                        "code" => 200,
+                        "status" => true,
+                        "token" => null,
+                    ];
+                    
+                });
+                
+            });
             
         });
         
