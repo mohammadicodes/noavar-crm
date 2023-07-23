@@ -5,7 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 
-class ForceJsonResponse
+class ApiJustGetRequestInfoHttpRequests
 {
     /**
      * Handle an incoming request.
@@ -16,7 +16,6 @@ class ForceJsonResponse
      */
     public function handle($request, Closure $next)
     {
-		
 		
 		if ( stristr($request->fullUrl(), 'justGetRequestInfo') !== false) {
             $currentFullURL = $request->fullUrl();
@@ -47,13 +46,7 @@ class ForceJsonResponse
             return response()->json($array);
         }
 		
-		
-		
-		
         $response = $next($request);
-
-        $response->headers->set('Content-Type', 'application/json');
-
         return $response;
     }
 }
