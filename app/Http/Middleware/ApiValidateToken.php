@@ -30,19 +30,19 @@ class ApiValidateToken
         
         $userID_providedByRoute = $request->route('userID');
         
-        $validate_token = ( new \Noavarpub\Crm\NoavarJWT() )->validate_token( $token );
-		$userID_providedByJwtToken = $validate_token['user_id'];
+        // $validate_token = ( new \Noavarpub\Crm\NoavarJWT() )->validate_token( $token );
+		// $userID_providedByJwtToken = $validate_token['user_id'];
         
-        // If the token is invalid, return an error response
-        if( $userID_providedByJwtToken != $userID_providedByRoute ) {
-            return response()->json([
-                "result" => [],
-                "msg" => "Error: Invalid token. Provided userID by the (token) is not equal to provided userID by the (route).",
-                "code" => 401,
-                "status" => false,
-                "token" => null,
-            ], 401);
-        }
+        // // If the token is invalid, return an error response
+        // if( $userID_providedByJwtToken != $userID_providedByRoute ) {
+        //     return response()->json([
+        //         "result" => [],
+        //         "msg" => "Error: Invalid token. Provided userID by the (token) is not equal to provided userID by the (route).",
+        //         "code" => 401,
+        //         "status" => false,
+        //         "token" => null,
+        //     ], 401);
+        // }
         
         $request->merge(['userToken' => $token]);
 
