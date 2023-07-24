@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Route;
 //     return $request->user();
 // });
 
+
 Route::get('/', function (Request $request) {
     return [
         "result" => [
@@ -30,13 +31,17 @@ Route::get('/', function (Request $request) {
                 "url" => "https://npub.ir/FAQ/?301",
             ],
         ],
-        "msg" => "Please read documents first to use APIs.",
+        "msg" => "Please read the documentation first to use the API.",
         "code" => 200,
         "status" => true,
         "token" => null,
     ];
 });
 
+
+// Middlewares:
+// - Force Json Response
+// - Return Request Info If Url "justGetRequestInfo" Parameter Is Set
 Route::group(['middleware' => ['api.json.response','api.request.info.requests']], function () {
     
     // نسخه 1
@@ -85,12 +90,6 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                 			( new Noavarpub\Crm\Users() )->user_permissions( $params );
                 		} )->name( 'api-current-user-orders' );
                         
-                        
-                        // Route::get('/all', function (Request $request) {
-                        //     // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
-                        // });
-                        
-                        
                     });
                     
                     
@@ -98,7 +97,11 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                 
             });
             
-            // TODO: Validate token with database and Compare $userID provided by URL with $userID extracted from token
+            
+            // Middlewares:
+            // - Api Token Validator:
+            //    + Validate token with database 
+            //    + Compare $userID provided by URL with $userID extracted from the token
             Route::group(['middleware' => ['api.validate.token']], function () {
                 
                 // یک کاربر احراز هویت شده (با توکن) (userID)
@@ -111,15 +114,11 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                         Route::group(['prefix' => '/signout'], function () {
                             
                             // ارسال درخواست خروج و انقضای توکن احراز هویت توسط کاربر
-                            // TODO: FAQ
+                            // https://npub.ir/FAQ/?337
                             // users/{userID}/auth/signout/perform
                             Route::get( '/perform', function () {
                 				return ( new Noavarpub\Crm\Customers() )->logout_by_token( [] );
                 			} )->name( 'api-logout' );
-                			
-                			// Route::get('/perform', function (Request $request, $userID) {
-                			    // ...
-                            // });
                         
                         });
                             
@@ -136,12 +135,6 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                     
                     			( new Noavarpub\Crm\Users() )->user_permissions( $params );
                     		} )->name( 'api-current-user-orders' );
-                            
-                            
-                            // Route::get('/all', function (Request $request) {
-                            //     // require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/permissions/sslRealFingerprints/get.php");
-                            // });
-                            
                             
                         });
                         
@@ -164,7 +157,7 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                             // آپدیت کردن مشخصات پروفایل یک کاربر
                             // https://npub.ir/FAQ/?338
                             // users/{userID}/profile/details/set
-                            Route::post( '/set', [ Noavarpub\Crm\Users::class, 'update_user_detail' ] )->name( 'api-update-user-detail' );
+                            Route::post('/set', [ Noavarpub\Crm\Users::class, 'update_user_detail' ] )->name( 'api-update-user-detail' );
                             
                         });
                         
@@ -264,7 +257,7 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                             // TODO: Should be implemented if it's necessary.
                             // users/{userID}/courses/{courseID}/general
                             Route::post('/general', function (Request $request, $userID, $courseID) {
-                                // TODO: Should be implemented if it's necessary.
+                                // ...
                             });
                             
                             // گرفتن (ریز مشخصات کامل) یکی از دوره های یک کاربر
@@ -480,33 +473,49 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                 // آپدیتر (updater)
                 Route::group(['prefix' => '/updater'], function () {
                     
-                    // آپدیتر اپلیکیشن اندروید
-                    // https://npub.ir/FAQ/?310
-                    // apps/versionControl/updater/android
-                    Route::any('/android', function (Request $request) {
-                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/android-version-control/api.php");
+                    // آپدیتر اپلیکیشن اندروید (android)
+                    Route::group(['prefix' => '/android'], function () {
+                        
+                        // قسمت اصلی آپدیتر اپلیکیشن اندروید
+                        // https://npub.ir/FAQ/?310
+                        // apps/versionControl/updater/android/main
+                        Route::any('/main', function (Request $request) {
+                            require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/android-version-control/api.php");
+                        });
+                        
+                        // گرفتن لینک دانلود آخرین نسخه یک معماری مشخص از اپلیکیشن اندروید
+                        // https://npub.ir/FAQ/?343
+                        // apps/versionControl/updater/android/getLatestVersionLink
+                        Route::any('/getLatestVersionLink', function (Request $request) {
+                            $_GET['android'] = true;
+                            require_once($_SERVER["DOCUMENT_ROOT"] . "/apps/noavar_dl.php");
+                        });
+                        
+                        
                     });
                     
-                    // آپدیتر اپلیکیشن ویندوز
-                    // https://npub.ir/FAQ/?311
-                    // apps/versionControl/updater/windows
-                    Route::any( '/windows', [ Noavarpub\Crm\UpdateChecker::class, 'check_user_update' ] )->name( 'api-check-update' );
-                    
-                    
-                    // Route::any('/windows0', function (Request $request) {
+                    // آپدیتر اپلیکیشن ویندوز (windows)
+                    Route::group(['prefix' => '/windows'], function () {
                         
-                    //     /*
-                    //     TODO:
-                    //         Old API should be moved to the laravel-core by Ali Qorbani
-                    //         Then, route laravel api router "user/app/windows/versionControl" to the moved code
-                    //     */
+                        // قسمت اصلی آپدیتر اپلیکیشن ویندوز
+                        // https://npub.ir/FAQ/?311
+                        // apps/versionControl/updater/windows/main
+                        Route::any( '/main', [ Noavarpub\Crm\UpdateChecker::class, 'check_user_update' ] )->name( 'api-check-update' );
                         
-                    //     $oldTempURL = str_replace($request->url(), "/alisol_plugins/CRM1/api/check-update", $request->fullUrl());
-                    //     $client = new GuzzleHttp\Client(['base_uri' => "https://".$request->getHost()]);
-                    //     $res = $client->request('GET', $oldTempURL, ['allow_redirects' => true]);
-                    //     return (string)$res->getBody();
+                        // گرفتن لینک دانلود پلیر وی ال سی اپلیکیشن ویندوز
+                        // https://npub.ir/FAQ/?341
+                        // apps/versionControl/updater/windows/getPlayerDownloadLink
+                        Route::any( 'getPlayerDownloadLink', [ Noavarpub\Crm\UpdateChecker::class, 'player_download_link'] )->name( 'windows-player-download-link' );
                         
-                    // });
+                        // گرفتن لیست تمام ورژن های نرم افزار ویندوز
+                        // https://npub.ir/FAQ/?342
+                        // apps/versionControl/updater/windows/getListOfAllVersions
+                        Route::get( '/getListOfAllVersions', function () {
+                            $os = "windows";
+            				return ( new Noavarpub\Crm\UpdateChecker() )->getAllVersions($os);
+            			} )->name( 'api-list-all-version' );
+                        
+                    });
                 
                 });
                 
@@ -553,7 +562,7 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                         if(strpos( $decrypt, '&' ) !== false){
                             $decrypt .='&'.$token;
                         }else{
-                              $decrypt .='?'.$token;
+                            $decrypt .='?'.$token;
                         }
                     }
                     $link = "https://noavarpub.com/".$decrypt;
