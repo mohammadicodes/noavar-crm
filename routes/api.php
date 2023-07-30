@@ -543,6 +543,26 @@ Route::group(['middleware' => ['api.json.response','api.request.info.requests']]
                     
                 });
                 
+                // درخواست های عمومی برای صرفا صدا زدن یک فایل (ping)
+                Route::group(['prefix' => '/ping'], function () {
+                    
+                    // درخواست های عمومی برای صدا زدن یک فایل در کران جاب ها (cronjobs)
+                    Route::group(['prefix' => '/cronjobs'], function () {
+                        
+                        // فرمان دستی اجرای کران جاب های لحظه ای
+                        // https://npub.ir/FAQ/?352
+                        // apps/public/ping/cronjobs/runInstantCronjobs
+                        Route::get('/runInstantCronjobs', function (Request $request) {
+                            $ctx = stream_context_create(array('http'=>array('timeout' => 5,)));
+                            @file_get_contents("https://noavarpub.com/alisol_plugins/cronjobs/core/loop-tasks-by-time-instant.php", false, $ctx);
+                            
+                            return ["result" => "ok"];
+                        });
+                        
+                    });
+                
+                });
+                
             });
             
             // دیپ لینک ها (deepLinks)
