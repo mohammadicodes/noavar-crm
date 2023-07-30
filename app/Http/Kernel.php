@@ -66,5 +66,7 @@ class Kernel extends HttpKernel
 		'api.json.response' => \App\Http\Middleware\ApiForceJsonResponse::class,
 		'api.request.info.requests' => \App\Http\Middleware\ApiJustGetRequestInfoHttpRequests::class,
 		'api.validate.token' => \App\Http\Middleware\ApiValidateToken::class,
+        'api.save.access.logs' => \App\Http\Middleware\ApiSaveAccessLogs::class,
+		'api.save.error.logs' => \App\Http\Middleware\ApiSaveErrorLogs::class,
     ];
 }
