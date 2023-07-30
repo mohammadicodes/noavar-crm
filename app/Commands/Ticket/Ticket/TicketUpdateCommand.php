@@ -25,4 +25,5 @@ class TicketUpdateCommand {
     public $ticket_status;
     public $comment;
     public $rating_level;
+    public $average_response;
 }
