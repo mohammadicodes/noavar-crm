@@ -24,5 +24,6 @@ class TicketCreateCommand
     public $ticket_priority;
     public $ticket_status;
     public $comment;
+    public $last_user_comment;
     public $rating_level;
 }
