@@ -36,6 +36,7 @@ class Ticket extends Model
         'ticket_status',
         'rating_level',
         'comment',
+        'last_user_comment',
         'average_response'
     ];
     
