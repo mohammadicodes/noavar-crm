@@ -445,6 +445,36 @@ Route::group(['middleware' => [
                     
                 });
                 
+                // نوتیفیکیشن ها (notifications)
+                Route::group(['prefix' => '/notifications'], function () {
+                    
+                    // اپلیکیشن اندروید (android)
+                    Route::group(['prefix' => '/android'], function () {
+                        
+                        // ذخیره توکن جدید برای نوتیفیکیشن در اپلیکیشن اندروید
+                        // https://npub.ir/FAQ/?353
+                        // apps/notifications/android/saveToken
+                        Route::post( '/saveToken', [
+            				Noavarpub\Crm\Notification\Notification::class,
+            				'save_token'
+            			] )->name( 'api-notification-save-token' );
+                        
+                    });
+                    
+                    // اپلیکیشن ویندوز (windows)
+                    Route::group(['prefix' => '/windows'], function () {
+                        
+                        // ذخیره توکن جدید برای نوتیفیکیشن در اپلیکیشن ویندوز
+                        // TODO: Should be implemented if it's necessary.
+                        // apps/notifications/windows/saveToken
+                        Route::post('/saveToken', function (Request $request) {
+                            // ...
+                        });
+                        
+                    });
+                    
+                });
+                
                 // سوالات متداول (faqs)
                 Route::group(['prefix' => '/faqs'], function () {
                     
