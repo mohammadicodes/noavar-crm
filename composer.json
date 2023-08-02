@@ -15,7 +15,13 @@
         "kavenegar/laravel": "^1.3",
         "laravel/framework": "^8.75",
         "laravel/sanctum": "^2.11",
-        "laravel/tinker": "^2.5"
+        "laravel/tinker": "^2.5",
+        
+        "monolog/monolog": "2.0.*",
+        "firebase/php-jwt": "^5.5",
+        "ua-parser/uap-php": "*",
+        "kavenegar/php": "^1.2",
+        "pecee/simple-router": "4.3.7.2"
     },
     "require-dev": {
         "facade/ignition": "^2.5",
@@ -29,7 +35,8 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "Noavarpub\\Crm\\": "../../alisol_plugins/CRM1/src"
         },
         "classmap": [
             "app/Commands/*",
@@ -40,7 +47,10 @@
             "app/Classes/*"
         ],
         "files": [
-            "app/helpers.php"
+            "../../noavar-inc2/autoload.php",
+            "app/helpers.php",
+            "../../alisol_plugins/CRM1/src/helpers.php",
+            "../../alisol_plugins/CRM1/src/custom-config.php"
         ]
     },
     "autoload-dev": {
