@@ -140,5 +140,5 @@ function forceFilePutContents($filepath, $message)
 
 function isJson($string) {
     json_decode($string);
-    return (json_last_error() == JSON_ERROR_NONE);
+    return (json_last_error() == JSON_ERROR_NONE) && !is_numeric($string);
 }
