@@ -680,14 +680,16 @@ class Jdf
 
     // others function
 
-    public function convertJdatePickedToGeorgianDate($jdatePicked)
+    public function convertJdatePickedToGeorgianDate($jdatePicked, $mode = '-', $resultMode = '/')
     {
         // $jdatePicked;
         // for example: "1399-01-01"
 
-        list($j_y, $j_m, $j_d) = explode('-', $jdatePicked);
+        $splitDateAndTime = explode(' ', $jdatePicked);
 
-        return $this->jalali_to_gregorian($j_y, $j_m, $j_d, "/");
+        list($j_y, $j_m, $j_d) = explode($mode, $splitDateAndTime[0]);
+
+        return $this->jalali_to_gregorian($j_y, $j_m, $j_d, $resultMode) . (isset($splitDateAndTime[1]) ? ' ' . $splitDateAndTime[1]: '');
     }
 
     public function convertGdateToTimestamp($georgianDate)
