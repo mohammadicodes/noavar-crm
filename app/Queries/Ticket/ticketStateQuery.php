@@ -17,7 +17,9 @@ class ticketStateQuery
 
     public function findByTicketId($id, $justFirst = true)
     {
-        if ($justFirst) {
+        if ($justFirst === false){
+            return ticketState::where('ticket_id', $id)->last();
+        } elseif ($justFirst) {
             return ticketState::where('ticket_id', $id)->first();
         } else {
             return ticketState::where('ticket_id', $id)->get();

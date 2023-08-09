@@ -26,9 +26,9 @@ class ticketStateRepository
         return $this->ticketStateQuery->findById($id);
     }
     
-    public function findByTicketId($ticket_id)
+    public function findByTicketId($ticket_id, $justFirst = true)
     {
-        return $this->ticketStateQuery->findByTicketId($ticket_id, true);
+        return $this->ticketStateQuery->findByTicketId($ticket_id, $justFirst);
     }
 
     public function getAllTicketStateByTicketId($ticket_id)
