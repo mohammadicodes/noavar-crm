@@ -77,4 +77,9 @@ class ResponseRepository
         return $this->ResponseQuery->getLastResponse($tid);
     }
 
+    public function deleteResponseTicket($rid)
+    {
+        return $this->ResponseQuery->deleteResponseTicket($rid);
+    }
+
 }
