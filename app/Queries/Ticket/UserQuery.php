@@ -19,7 +19,7 @@ class UserQuery
     
     public function findByMobileNumber($mobile)
     {
-        return User::where('user_login', 'Like', "%$mobile%")->first();
+        return User::where('user_login', 'Like', "user_phone_$mobile")->first();
     }
     
     public function searchUsersByKeyword($keyword, $limit) {
