@@ -25,6 +25,11 @@ class UserRepository
     {
         return $this->UserQuery->findById($id);
     }
+
+    public function findByMobileNumber($mobile)
+    {
+        return $this->UserQuery->findByMobileNumber($mobile);
+    }
     
     public function getUserModel($id){
         $user = $this->findById($id);

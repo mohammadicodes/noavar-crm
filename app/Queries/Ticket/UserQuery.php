@@ -17,6 +17,11 @@ class UserQuery
         return User::find($id);
     }
     
+    public function findByMobileNumber($mobile)
+    {
+        return User::where('user_login', 'Like', "%$mobile%")->first();
+    }
+    
     public function searchUsersByKeyword($keyword, $limit) {
         $user_ids = UserMeta::where('first_name', 'like', '%' . $keyword . '%')
                 ->orWhere('last_name', 'like', '%' . $keyword . '%')
