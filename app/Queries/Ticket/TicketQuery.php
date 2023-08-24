@@ -219,14 +219,34 @@ class TicketQuery
         return $tickets;
     }
 
+    private function _getContentTicketQuery($department_ids, $q, $ticket_status = null)
+    {
+        $tickets = \DB::table('ti_ticket')
+            ->select('ti_ticket.id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
+            ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
+            ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
+            ->join('ti_response', 'ti_ticket.id', '=', 'ti_response.ticket_id')
+            ->whereIn('ti_state.department_id', $department_ids)
+            ->where('answer', 'LIKE', "%$q%")
+            ->where('ti_ticket.deleted', '0');
+
+        if (isset($ticket_status)) {
+            $tickets->where('ti_ticket.ticket_status', $ticket_status);
+        }
+
+        return $tickets;
+    }
+
     public function countGetMyTicketsAndMyDepartmentTicket($user_id, $department_ids, $ticket_status = null, $q = '')
     {
         $user_ids = $this->getUserIdsWhereUserLogin($q);
         $myTicketQuery = $this->_getMyTicketQuery($user_id, $q, $user_ids, $ticket_status);
         $myDepartmentTicketQuery = $this->_getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $ticket_status);
+        $contentsTicket = $this->_getContentTicketQuery($department_ids, $q, $ticket_status);
 
         $MyTicketsAndMyDepartmentTicket = $myDepartmentTicketQuery
             ->union($myTicketQuery)
+            ->union($contentsTicket)
             ->count();
 
         return $MyTicketsAndMyDepartmentTicket;
@@ -237,11 +257,13 @@ class TicketQuery
         $user_ids = $this->getUserIdsWhereUserLogin($q);
         $myTicketQuery = $this->_getMyTicketQuery($user_id, $q, $user_ids, $ticket_status);
         $myDepartmentTicketQuery = $this->_getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $ticket_status);
+        $contentsTicket = $this->_getContentTicketQuery($department_ids, $q, $ticket_status);
 
         $_getTicketStatusValues = $this->_getTicketStatusValues();
 
         $MyTicketsAndMyDepartmentTicket = $myDepartmentTicketQuery
             ->union($myTicketQuery)
+            ->union($contentsTicket)
             ->offset($offset)
             ->limit($limit)
             ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
