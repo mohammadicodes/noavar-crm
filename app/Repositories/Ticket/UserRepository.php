@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class UserRepository
 {
-    
+
     private $UserQuery;
 
     public function __construct(UserQuery $UserQuery)
@@ -30,13 +30,14 @@ class UserRepository
     {
         return $this->UserQuery->findByMobileNumber($mobile);
     }
-    
-    public function getUserModel($id){
+
+    public function getUserModel($id)
+    {
         $user = $this->findById($id);
-        
+
         $result = [];
         $result['User_ID'] = $user->id;
-        $result['FN'] =  $user->fn;
+        $result['FN'] = $user->fn;
         $result['LN'] = $user->ln;
         $result['UID'] = $user->id;
         $result['Email'] = $user->email;
@@ -45,25 +46,29 @@ class UserRepository
         $result['Project'] = 'Ticket';
         $result['Type'] = $user->type_id;
         $result['Department'] = $user->department_id;
-        
+
         $DepartmentQuery = new DepartmentQuery();
         $result['DepartmentTitle'] = $DepartmentQuery->getTitleById($user->department_id);
         return $result;
     }
-    
-    public function searchUsersByKeyword($keyword, $limit = 30) {
+
+    public function searchUsersByKeyword($keyword, $limit = 30)
+    {
         return $this->UserQuery->searchUsersByKeyword($keyword, $limit);
     }
-    
-    public function checkUserDepartment($id, $department_id) {
+
+    public function checkUserDepartment($id, $department_id)
+    {
         return $this->UserQuery->checkUserDepartment($id, $department_id);
     }
-    
-    public function getUsers($start, $limit){
+
+    public function getUsers($start, $limit)
+    {
         return $this->UserQuery->getUsers($start, $limit);
     }
-    
-    public function countUsers(){
+
+    public function countUsers()
+    {
         return $this->UserQuery->countUsers();
     }
 
@@ -76,4 +81,10 @@ class UserRepository
     {
         return $this->UserQuery->getUsersByCapabilities($cap);
     }
+
+    public function registerUserWithPhoneNumber($mobile, $generated_otp_password = '7673')
+    {
+        return $this->UserQuery->registerUserWithPhoneNumber($mobile, $generated_otp_password);
+    }
+    
 }
