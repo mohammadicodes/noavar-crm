@@ -9,19 +9,19 @@
     "license": "MIT",
     "require": {
         "php": "^7.3|^8.0",
+        "firebase/php-jwt": "^5.5",
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.0.1",
         "jgrossi/corcel": "^5.1",
         "kavenegar/laravel": "^1.3",
+        "kavenegar/php": "^1.2",
         "laravel/framework": "^8.75",
         "laravel/sanctum": "^2.11",
         "laravel/tinker": "^2.5",
-        
         "monolog/monolog": "2.0.*",
-        "firebase/php-jwt": "^5.5",
-        "ua-parser/uap-php": "*",
-        "kavenegar/php": "^1.2",
-        "pecee/simple-router": "4.3.7.2"
+        "pecee/simple-router": "4.3.7.2",
+        "shuchkin/simplexlsx": "*",
+        "ua-parser/uap-php": "*"
     },
     "require-dev": {
         "facade/ignition": "^2.5",
