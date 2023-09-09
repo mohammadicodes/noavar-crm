@@ -180,8 +180,9 @@ class TicketQuery
     private function _getMyTicketQuery($user_id, $q, $user_ids, $ticket_status = null)
     {
         $tickets = \DB::table('ti_ticket')
-            ->select('ti_ticket.id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
+            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
+            ->leftjoin('ti_ticket_mark', 'ti_ticket.id', '=', 'ti_ticket_mark.ticket_id')
             ->where(function ($query) use ($user_id) {
                 $query->where('ti_ticket.user_id', $user_id)
                     ->orWhere('ti_ticket.to_user_id', $user_id);
@@ -202,9 +203,10 @@ class TicketQuery
     private function _getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $ticket_status = null)
     {
         $tickets = \DB::table('ti_ticket')
-            ->select('ti_ticket.id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
+            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
+            ->leftjoin('ti_ticket_mark', 'ti_ticket.id', '=', 'ti_ticket_mark.ticket_id')
             ->whereIn('ti_state.department_id', $department_ids)
             ->where(function ($query) use ($q, $user_ids) {
                 $this->_searchByTicketQuery($query, $q, $user_ids);
@@ -222,10 +224,11 @@ class TicketQuery
     private function _getContentTicketQuery($department_ids, $q, $ticket_status = null)
     {
         $tickets = \DB::table('ti_ticket')
-            ->select('ti_ticket.id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
+            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->join('ti_response', 'ti_ticket.id', '=', 'ti_response.ticket_id')
+            ->leftjoin('ti_ticket_mark', 'ti_ticket.id', '=', 'ti_ticket_mark.ticket_id')
             ->whereIn('ti_state.department_id', $department_ids)
             ->where('answer', 'LIKE', "%$q%")
             ->where('ti_ticket.deleted', '0');
@@ -266,6 +269,7 @@ class TicketQuery
             ->union($contentsTicket)
             ->offset($offset)
             ->limit($limit)
+            ->orderBy('ticket_id', 'desc')
             ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
             ->orderBy('sdate', 'desc')
             // ->toSql();
@@ -285,6 +289,7 @@ class TicketQuery
                 'ti_ticket_state.completed_state_id',
                 'ti_state.title as state',
                 'ti_ticket.id',
+                'ti_ticket_mark.ticket_id',
                 'ti_ticket.date',
                 'ti_ticket.ticket_priority',
                 'ti_ticket.ticket_type',
@@ -298,7 +303,9 @@ class TicketQuery
             ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->leftJoin('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->leftJoin('ti_department', 'ti_department.id', '=', 'ti_state.department_id')
+            ->leftjoin('ti_ticket_mark', 'ti_ticket.id', '=', 'ti_ticket_mark.ticket_id')
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
+            ->orderBy('ticket_id', 'desc')
             ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
             ->orderBy('sdate', 'desc')
             ->get();
