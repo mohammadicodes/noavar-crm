@@ -2,17 +2,20 @@
 namespace App\Repositories\Ticket;
 
 use App\Queries\Ticket\TicketQuery;
+use App\Repositories\Ticket\MarkRepository;
 use Illuminate\Support\Str;
 
 class TicketRepository
 {
     
     private $TicketQuery;
+    private $MarkRepository;
     public $Intermediary;
 
-    public function __construct(TicketQuery $TicketQuery)
+    public function __construct(TicketQuery $TicketQuery, MarkRepository $MarkRepository)
     {
         $this->TicketQuery = $TicketQuery;
+        $this->MarkRepository = $MarkRepository;
     }
 
     public function all()
@@ -40,6 +43,7 @@ class TicketRepository
     		$user   = $UserRepository->setNewUserById($Ticket->user_id);
     		$result['name'] = $user->getUserFirstName() . ' ' . $user->getUserLastName();
     		$result['user_mobile'] = $user->getUserMobile();
+    		$result['mark'] = $this->MarkRepository->findByUserIdAndTicketId($_SESSION['UID'], $tid);
 	    } else {
 	        $result = $this->makeNull()->toArray();
 	    }
