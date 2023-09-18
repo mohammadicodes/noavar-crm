@@ -107,6 +107,11 @@ Route::group([
                             // users/{userID}/ticket/insert
                             Route::post('/insert', [\App\Http\Controllers\TicketController::class, 'store'])->name('api-ticket-insert');
 
+                            // لیست تیکت‌های کاربر
+                            // https://npub.ir/FAQ/?419
+                            // users/{userID}/tickets
+                            Route::post('/tickets', [\App\Http\Controllers\TicketController::class, 'tickets'])->name('api-tickets');
+
                         });
 
                         // احراز هویت و گرفتن مجوزهای کاربر لاگین شده (auth)
