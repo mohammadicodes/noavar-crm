@@ -334,4 +334,10 @@ class TicketQuery
     {
         return Ticket::where('user_id', $user_id)->where('ticket_status', 'Reviewing')->count();
     }
+
+    public function getListTickets($user_id)
+    {
+        return Ticket::where('user_id', $user_id)->get();
+    }
+
 }

@@ -106,4 +106,8 @@ class TicketController extends Controller
 
         return response()->json(['result' => '1', 'url' => "https://npub.ir/tk/?tid=$id&cid=2", 'message' => 'نظر شما با موفقیت ثبت شد']);
     }
+
+    public function tickets(Request $request) {
+        return response()->json($this->TicketFunctions->GetListTickets($request->userID));
+    }
 }
