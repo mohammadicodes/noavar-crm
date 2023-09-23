@@ -29,7 +29,7 @@ class holidaysDate
     {
         $nowDate = $this->jdf->jdate('Y-n-j', '', 'Asia/Tehran', 'en');
 
-        return $this->existsInFile($nowDate);
+        return $this->existsInFile(" $nowDate ");
     }
 
     public function timestamp($_timestamp): bool
