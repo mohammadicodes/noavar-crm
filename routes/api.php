@@ -50,12 +50,11 @@ Route::group([
 
                         // اقدامات ورود به حساب برای احراز هویت کاربر میهمان (signin)
                         Route::group(['prefix' => '/signin'], function () {
-
                             // ارسال یوزرنیم(شماره موبایل) جهت شروع عملیات ورود توسط کاربر میهمان
                             // https://npub.ir/FAQ/?329
                             // users/guest/auth/signin/enterUsername
                             Route::post('/enterUsername', function (Request $request) {
-                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterUsername/get.php");
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterUsername/new_get.php");
                             });
 
                             // ارسال پسورد(کد پیامک شده) برای گرفتن توکن احراز هویت توسط کاربر میهمان
@@ -64,9 +63,7 @@ Route::group([
                             Route::post('/enterPassword', function (Request $request) {
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterPassword/get.php");
                             });
-
                         });
-
 
                         // مجوزهای کاربر میهمان (permissions)
                         Route::group(['prefix' => '/permissions'], function () {
@@ -639,6 +636,56 @@ Route::group([
 
             });
 
+        });
+
+        // نسخه 2
+        Route::group(['prefix' => '/v2'], function () {
+
+            // کاربران (users)
+            Route::group(['prefix' => '/users'], function () {
+
+                // یک کاربر میهمان (بدون توکن) (guest)
+                Route::group(['prefix' => '/guest'], function () {
+
+                    // احراز هویت و گرفتن مجوزهای کاربر میهمان (auth)
+                    Route::group(['prefix' => '/auth'], function () {
+
+                        // اقدامات ورود به حساب برای احراز هویت کاربر میهمان (signin)
+                        Route::group(['prefix' => '/signin'], function () {
+                            // ارسال یوزرنیم(شماره موبایل) جهت شروع عملیات ورود توسط کاربر میهمان
+                            // https://npub.ir/FAQ/?329
+                            // users/guest/auth/signin/enterUsername
+                            Route::post('/enterUsername', [\App\Http\Controllers\GuestController::class, 'enterUsername']);
+
+                            // ارسال پسورد(کد پیامک شده) برای گرفتن توکن احراز هویت توسط کاربر میهمان
+                            // https://npub.ir/FAQ/?330
+                            // users/guest/auth/signin/enterPassword
+                            Route::post('/enterPassword', [\App\Http\Controllers\GuestController::class, 'enterPassword']);
+
+                        });
+
+                        // مجوزهای کاربر میهمان (permissions)
+                        Route::group(['prefix' => '/permissions'], function () {
+
+                            // گرفتن لیست مجوزهای صاحب یک آی پی بعنوان یک کاربر میهمان
+                            // https://npub.ir/FAQ/?335
+                            // users/guest/auth/permissions/all
+                            Route::post('/all', function (Request $request) {
+                                $params = ['to_json' => true];
+                                $params['user_id'] = null;
+                                $params['ip'] = input('ip', request_p()->getIp());
+
+                                (new Noavarpub\Crm\Users())->user_permissions($params);
+                            })->name('api-current-user-orders');
+
+                        });
+
+
+                    });
+
+                });
+
+            });
         });
 
     });
