@@ -104,7 +104,7 @@ class TicketController extends Controller
             $this->TicketFunctions->Rollback();
         }
 
-        return response()->json(['result' => '1', 'url' => "https://npub.ir/tk/?tid=$id&cid=2", 'message' => 'نظر شما با موفقیت ثبت شد']);
+        return response()->json(['result' => '1', 'url' => "https://npub.ir/tk/?tid=$id", 'message' => 'نظر شما با موفقیت ثبت شد']);
     }
 
     public function tickets(Request $request, $userID) {
