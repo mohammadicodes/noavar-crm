@@ -2,13 +2,9 @@
 namespace NoavarInc;
 
 class Employees {
-    
-    public $DB;
     public $AllEmployees;
     
-    public function __construct(){
-        $this->DB = new \Ticket\Database();
-        
+    public function __construct(){       
         $AllEmployees = $this->getAllEmployees();
     }
     
@@ -77,7 +73,7 @@ class Employees {
             GROUP by um.user_id;
         ";
         
-        $rows = $this->DB->query($query)->fetchAll();
+        $rows = \DB::select($query);
         
         return $rows;
         
@@ -85,7 +81,7 @@ class Employees {
     
     public function clearAllLimitForUser($user_id){
         $query = "delete from `admins_limits` where user_id='$user_id' ";
-        $delete = $this->DB->query($query);
+        $delete = \DB::statement($query);
         return $delete;
     }
     

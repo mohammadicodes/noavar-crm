@@ -102,7 +102,7 @@ Route::group([
                             // ثبت تیکت
                             // https://npub.ir/FAQ/?404
                             // users/{userID}/ticket/insert
-                            Route::post('/insert', [\App\Http\Controllers\TicketController::class, 'store'])->name('api-ticket-insert');
+                            Route::post('/insert', [\App\Http\Controllers\TicketController::class, 'insert'])->name('api-ticket-insert');
 
                             // لیست تیکت‌های کاربر
                             // https://npub.ir/FAQ/?419
