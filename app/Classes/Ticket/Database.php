@@ -55,7 +55,7 @@ class Database
 			$message = ' message type is ' . gettype($message) . ' AND serialized = ' . serialize($message);
 		}
 
-		return error_log(PHP_EOL . ' [' . $time . '] log => ' . $message, 3, dirname(__FILE__) . '/logs/' . $target);
+		return error_log(PHP_EOL . ' [' . $time . '] log => ' . $message, 3, $_SERVER['DOCUMENT_ROOT'] . '/projects/ticket/logs/' . $target);
 	}
 
 	public function connection()
@@ -98,7 +98,7 @@ class Database
 				error_log(PHP_EOL . 'Log query [' . date('Y-m-d H:i:s') . '] = ' . json_encode([
 					$q,
 					$args_ref
-				], 256), 3, dirname(__FILE__) . '/logs/queries.log');
+				], 256), 3, $_SERVER['DOCUMENT_ROOT'] . '/projects/ticket/logs/queries.log');
 
 				call_user_func_array(array($this->query, 'bind_param'), $args_ref);
 			}
@@ -1305,7 +1305,7 @@ class Database
 	public function ticketChangeState($tid, $state, $answer, $category, $time, $isFirst = true)
 	{
 		$requests = func_get_args();
-		error_log(PHP_EOL . ' [' . $time . '] log => ' . json_encode($requests, 256), 3, dirname(__FILE__) . '/logs/' . 'changeState.log');
+		error_log(PHP_EOL . ' [' . $time . '] log => ' . json_encode($requests, 256), 3, $_SERVER['DOCUMENT_ROOT'] . '/projects/ticket/logs/changeState.log');
 
 		$flg = 0;
 		$status = 1;
