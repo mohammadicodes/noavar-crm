@@ -1256,8 +1256,6 @@ device_name: ' . $device_name . '
 // 		if ( ! in_array( $phone, $checkPhone ) ) {
 // 			$result = kavenegarSendSMS( $phone, $token, $tokens, $template );
 // 		}
-
-		// file_put_contents($phone,json_encode([$phone, $token , $tokens, $template,$result]));
 	}
 
 	public function getFirstRowExcel($excel_file_address)
