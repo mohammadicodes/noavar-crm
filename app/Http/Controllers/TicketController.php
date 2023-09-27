@@ -141,7 +141,7 @@ class TicketController extends Controller
 
         foreach ($res as $row) {
             $lastResponse = $this->ResponseRepository->getLastResponse($row->id);
-            $result[] = $this->_ticketFormat($row->id, $row->title, $row->ticket_status, $row->answer);
+            $result[] = $this->_ticketFormat($row->id, $row->title, $row->ticket_status, $lastResponse->answer);
         }
 
         return response()->json([
