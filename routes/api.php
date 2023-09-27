@@ -101,12 +101,12 @@ Route::group([
 
                             // لیست تیکت‌های کاربر
                             // https://npub.ir/FAQ/?419
-                            // users/{userID}/all
+                            // users/{userID}/tickets/all
                             Route::post('/all', [\App\Http\Controllers\TicketController::class, 'all'])->name('api-tickets-all');
 
                             // ثبت تیکت
                             // https://npub.ir/FAQ/?404
-                            // users/{userID}/ticket/insert
+                            // users/{userID}/tickets/insert
                             Route::post('/insert', [\App\Http\Controllers\TicketController::class, 'insert'])->name('api-ticket-insert');
                         });
 
