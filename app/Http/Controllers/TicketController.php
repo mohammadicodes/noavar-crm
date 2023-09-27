@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Repositories\Ticket\TicketRepository;
 use App\Repositories\Ticket\ResponseRepository;
-
+use Ticket\Functions as TicketFunctions;
 
 class TicketController extends Controller
 {
@@ -13,10 +13,13 @@ class TicketController extends Controller
 
     public $TicketRepository = null;
     public $ResponseRepository = null;
+    public $TicketFunctions = null;
+
     public function __construct()
     {
         $this->TicketRepository = app(TicketRepository::class);
         $this->ResponseRepository = app(ResponseRepository::class);
+        $this->TicketFunctions = app(TicketFunctions::class);
     }
 
     public function insert(Request $request)
@@ -112,9 +115,25 @@ class TicketController extends Controller
             $this->TicketFunctions->Commit();
         } else {
             $this->TicketFunctions->Rollback();
+
+            return response()->json([
+                'status' => false,
+                'code' => 200,
+                'msg' => 'خطا در ثبت تیکت، مجدد امتحان کنید',
+                'token' => null,
+                'result' => null
+            ]);
         }
 
-        return response()->json(['result' => '1', 'url' => "https://npub.ir/tk/?tid=$id", 'message' => 'نظر شما با موفقیت ثبت شد']);
+        return response()->json([
+            'status' => true,
+            'code' => 200,
+            'msg' => 'نظر شما با موفقیت ثبت شد',
+            'token' => null,
+            'result' => [
+                'link' => 'https://npub.ir/tk/?tid=$id'
+            ]
+        ]);
     }
 
     public function all(Request $request, $userID)
