@@ -12,7 +12,7 @@ class Kavenegar
 
     public function __construct()
     {
-        require_once $_SERVER['DOCUMENT_ROOT'] . '/noavar-inc2/kavenegar/config.inc';
+        defined('kavenegar_api_key') or define('kavenegar_api_key',env('KAVENEGAR_API_KEY'));
     }
 
     public function init($api_key = '')
