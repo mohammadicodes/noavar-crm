@@ -131,7 +131,7 @@ class TicketController extends Controller
             'msg' => 'نظر شما با موفقیت ثبت شد',
             'token' => null,
             'result' => [
-                'link' => 'https://npub.ir/tk/?tid=$id'
+                'link' => "https://npub.ir/tk/?tid=$id"
             ]
         ]);
     }
