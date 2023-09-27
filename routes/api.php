@@ -97,18 +97,17 @@ Route::group([
                     Route::group(['prefix' => '/{userID}'], function () {
 
                         // تیکت (ticket)
-                        Route::group(['prefix' => '/ticket'], function () {
+                        Route::group(['prefix' => '/tickets'], function () {
+
+                            // لیست تیکت‌های کاربر
+                            // https://npub.ir/FAQ/?419
+                            // users/{userID}/all
+                            Route::post('/all', [\App\Http\Controllers\TicketController::class, 'all'])->name('api-tickets-all');
 
                             // ثبت تیکت
                             // https://npub.ir/FAQ/?404
                             // users/{userID}/ticket/insert
                             Route::post('/insert', [\App\Http\Controllers\TicketController::class, 'insert'])->name('api-ticket-insert');
-
-                            // لیست تیکت‌های کاربر
-                            // https://npub.ir/FAQ/?419
-                            // users/{userID}/tickets
-                            Route::post('/tickets', [\App\Http\Controllers\TicketController::class, 'tickets'])->name('api-tickets');
-
                         });
 
                         // احراز هویت و گرفتن مجوزهای کاربر لاگین شده (auth)
