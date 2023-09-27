@@ -127,6 +127,12 @@ class TicketController extends Controller
 			];
 		}
 
-        return response()->json($result);
+        return response()->json([
+            'result' => $result,
+            'msg' => '',
+            'code' => 200,
+            'status' => true,
+            'token' => null
+        ]);
     }
 }
