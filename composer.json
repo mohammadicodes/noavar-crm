@@ -48,7 +48,6 @@
         ],
         "files": [
             "../../noavar-inc2/autoload.php",
-            "../../noavar-inc2/kavenegar/kavenegar.php",
             "app/helpers.php",
             "../../alisol_plugins/CRM1/src/helpers.php",
             "../../alisol_plugins/CRM1/src/custom-config.php"
