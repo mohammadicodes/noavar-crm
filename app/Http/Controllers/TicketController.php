@@ -119,9 +119,11 @@ class TicketController extends Controller
 		foreach ($res as $row) {
 			$lastResponse = $this->ResponseRepository->getLastResponse($row->id);
 			$result[] = [
+				'id' => $row->id,
 				'title' => $row->title,
 				'status' => $this->textTicketStatus($row->ticket_status),
-				'answer' => html_entity_decode($lastResponse->answer)
+				'answer' => html_entity_decode($lastResponse->answer),
+                'link' => "https://npub.ir/tk/?tid=" . $row->id
 			];
 		}
 
