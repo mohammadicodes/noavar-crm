@@ -12,7 +12,7 @@ class Kavenegar
 
     public function __construct()
     {
-        defined('kavenegar_api_key') or define('kavenegar_api_key', env('KAVENEGAR_API_KEY'));
+        defined('kavenegar_api_key') or define('kavenegar_api_key',env('KAVENEGAR_API_KEY'));
     }
 
     public function init($api_key = '')
