@@ -851,7 +851,7 @@ device_name: ' . $device_name . '
 		$support_sms_start = $support_sms_start >= 0 ? $support_sms_start: support_sms_start;
 		$support_sms_end = $support_sms_end >= 0 ? $support_sms_end: support_sms_end;
 
-		$kavenegar = new \NoavarInc\Kavenegar\kavenegar();
+		$kavenegar = new \NoavarInc\Kavenegar\Kavenegar();
 		$ticket_id = $params['tid'] ?? $params['ticket_id'] ?? '';
 		$mobile = $params['tell'] ?? $params['mobile'] ?? $params['phone'] ?? null;
 		$category_id = $params['cid'] ?? $params['category_id'] ?? '';
@@ -955,7 +955,7 @@ device_name: ' . $device_name . '
 		if (env('APP_ENV') == 'local')
 			return null;
 		$date = new \DateTime(null, new \DateTimeZone('Asia/Tehran'));
-		$kavenegar = new \NoavarInc\Kavenegar\kavenegar();
+		$kavenegar = new \NoavarInc\Kavenegar\Kavenegar();
 		$this->logMessage('get_all_holidays');
 		$dateUtil = new \DateUtils\Date();
 		$today_jdate = $dateUtil->jdate("Y-n-j", "", "", "", "en");
