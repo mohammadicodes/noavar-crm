@@ -122,7 +122,7 @@ class UserController extends Controller
 
     public function check_dialog($userID, Request $request)
     {
-        $dialog = \App\Models\Application\Dialog::where('user_id', $userID)->has();
+        $dialog = \App\Models\Application\Dialog::where('user_id', $userID)->exists();
 
         if ($dialog) {
             return [
