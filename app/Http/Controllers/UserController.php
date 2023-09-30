@@ -55,9 +55,6 @@ class UserController extends Controller
                 );
 
                 if ($rows) {
-                    // it seems user has sent "1" to "100050020" so:
-                    // 1) set all received sms's details='used' from this phone number.
-                    // 2) We should echo (last sent code) to user.
 
                     $set_deatils_used_query = \DB::statement(
                         "UPDATE `0sms` SET `details`='used' WHERE `time` > ? and `sender` LIKE ? AND `content` LIKE ? AND `details` is null",
@@ -67,23 +64,87 @@ class UserController extends Controller
                     if ($set_deatils_used_query) {
                         $fef_users = \DB::select("SELECT `user_pass` FROM `fef_users` WHERE `user_login` LIKE ? limit 1", ["user_phone_$phone"]);
 
-                        if($fef_users){
-                            $last_sent_code_to_user = $fef_users[0]['user_pass'];
+                        if ($fef_users) {
+                            $last_sent_code_to_user = $fef_users[0]->user_pass;
 
                             if ($last_sent_code_to_user > 0) {
-                                return 'code' . $last_sent_code_to_user;
-                            } else {
-                                return 'err: code is empty! (probably user was not found)';
+                                return [
+                                    "result" => [
+                                        'generatedCode' => $last_sent_code_to_user
+                                    ],
+                                    "msg" => "",
+                                    "code" => 200,
+                                    "status" => true,
+                                    "token" => null,
+                                ];
                             }
                         }
-                    } else {
-                        return 'err: was not ok';
                     }
                 }
             }
-
         }
-        return "err";
+
+        return [
+            "result" => null,
+            "msg" => "هنوز پیامی از سمت کاربر دریافت نشده است",
+            "code" => 200,
+            "status" => false,
+            "token" => null,
+        ];
+    }
+
+    public function submit_dialog($userID, Request $request)
+    {
+        if($this->check_dialog($userID, $request)['status']) {
+            return [
+                "result" => null,
+                "msg" => "قبلا ثبت شده است",
+                "code" => 200,
+                "status" => false,
+                "token" => null,
+            ];
+        }
+
+        $dialog = new \App\Models\Application\Dialog();
+        $dialog->user_id = $userID;
+        $dialog->save();
+
+        return [
+            "result" => [
+                "status"=> 'approved'
+            ],
+            "msg" => "",
+            "code" => 200,
+            "status" => true,
+            "token" => null,
+        ];
+    }
+
+    public function check_dialog($userID, Request $request)
+    {
+        $dialog = \App\Models\Application\Dialog::where('user_id', $userID)->has();
+
+        if ($dialog) {
+            return [
+                "result" => [
+                    "status"=> 'approved'
+                ],
+                "msg" => null,
+                "code" => 200,
+                "status" => true,
+                "token" => null,
+            ];
+        }
+
+        return [
+            "result" => [
+                "status"=> 'not_approved'
+            ],
+            "msg" => null,
+            "code" => 200,
+            "status" => false,
+            "token" => null,
+        ];
     }
 
     // public function create() {

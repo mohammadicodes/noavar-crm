@@ -149,6 +149,19 @@ Route::group([
 
                             });
 
+                            // موارد مربوط دیالوگ تایید
+                            Route::group(['prefix' => '/dialog'], function () {
+
+                                // ثبت کاربر در تیبل دیالوگ: application__dialog
+                                // users/{userID}/auth/dialog/submit
+                                Route::post('/submit', [\App\Http\Controllers\UserController::class, 'submit_dialog']);
+
+                                // چک کردن کاربر در تیبل دیالوگ: application__dialog
+                                // users/{userID}/auth/dialog/check
+                                Route::post('/check', [\App\Http\Controllers\UserController::class, 'check_dialog']);
+
+                            });
+
 
                         });
 
