@@ -55,11 +55,8 @@ class UserController extends Controller
                 );
 
                 if ($rows) {
-                    // it seems user has sent "1" to "100050020" so:
-                    // 1) set all received sms's details='used' from this phone number.
-                    // 2) We should echo (last sent code) to user.
 
-                    $set_deatils_used_query = \DB::statement(
+                    $set_deatils_used_query = DB::statement(
                         "UPDATE `0sms` SET `details`='used' WHERE `time` > ? and `sender` LIKE ? AND `content` LIKE ? AND `details` is null",
                         [$time_offset, $phone, $user_sent_login_keyword]
                     );
@@ -68,22 +65,32 @@ class UserController extends Controller
                         $fef_users = \DB::select("SELECT `user_pass` FROM `fef_users` WHERE `user_login` LIKE ? limit 1", ["user_phone_$phone"]);
 
                         if($fef_users){
-                            $last_sent_code_to_user = $fef_users[0]['user_pass'];
+                            $last_sent_code_to_user = $fef_users[0]->user_pass;
 
                             if ($last_sent_code_to_user > 0) {
-                                return 'code' . $last_sent_code_to_user;
-                            } else {
-                                return 'err: code is empty! (probably user was not found)';
+                                return [
+                                    "result" => [
+                                        'code' =>$last_sent_code_to_user;
+                                    ],
+                                    "msg" => "",
+                                    "code" => 200,
+                                    "status" => true,
+                                    "token" => null,
+                                ];
                             }
                         }
-                    } else {
-                        return 'err: was not ok';
                     }
                 }
             }
-
         }
-        return "err";
+
+        return [
+            "result" => null,
+            "msg" => "هنوز پیامی از سمت کاربر دریافت نشده است",
+            "code" => 200,
+            "status" => false,
+            "token" => null,
+        ];
     }
 
     // public function create() {
