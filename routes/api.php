@@ -57,6 +57,14 @@ Route::group([
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterUsername/new_get.php");
                             });
 
+                            // ارسال otp
+                            // users/guest/auth/signin/checkOpt
+                            Route::post('/checkOpt', function (Request $request) {
+                                require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterUsername/new_get.php");
+                            });
+
+                            Route::get('/checkOpt', [\App\Http\Controllers\UserController::class, 'checkOpt'])->name('api-guest-checkOpt');
+
                             // ارسال پسورد(کد پیامک شده) برای گرفتن توکن احراز هویت توسط کاربر میهمان
                             // https://npub.ir/FAQ/?330
                             // users/guest/auth/signin/enterPassword

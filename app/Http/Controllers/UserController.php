@@ -30,44 +30,89 @@ class UserController extends Controller
         $checkUserHasAccessTo = $this->UserRepository->checkUserHasAccessTo(['administrator']);
         dd($checkUserHasAccessTo);
     }
-    
-    function logout() {
+
+    function logout()
+    {
         $this->Intermediary->logout();
         return redirect()->away($this->Intermediary->getHomePageLink())->send();
     }
 
-// public function index() {
-//     $Users = $this->UserRepository->all();
-//     return view('Users.index', compact('Users'));
-// }
+    public function checkOpt(Request $request)
+    {
+        $user_sent_login_keyword = "1"; // users should send this to our receiver number.
 
-// public function create() {
+        if (isset($_GET['phone'])) {
+
+            $phone = $request->phone;
+
+            $time_offset = strtotime("now") - (24 * 3600); // today
+
+            if (strlen($phone) == 11) {
+
+                $rows = \DB::select(
+                    "SELECT * FROM `0sms` WHERE `time` > ? and `sender` LIKE ? AND `content` LIKE ? AND `details` is null",
+                    [$time_offset, $phone, $user_sent_login_keyword]
+                );
+
+                if ($rows) {
+                    // it seems user has sent "1" to "100050020" so:
+                    // 1) set all received sms's details='used' from this phone number.
+                    // 2) We should echo (last sent code) to user.
+
+                    $set_deatils_used_query = \DB::statement(
+                        "UPDATE `0sms` SET `details`='used' WHERE `time` > ? and `sender` LIKE ? AND `content` LIKE ? AND `details` is null",
+                        [$time_offset, $phone, $user_sent_login_keyword]
+                    );
+
+                    if ($set_deatils_used_query) {
+                        $fef_users = \DB::select("SELECT `user_pass` FROM `fef_users` WHERE `user_login` LIKE ? limit 1", ["user_phone_$phone"]);
+
+                        if($fef_users){
+                            $last_sent_code_to_user = $fef_users[0]['user_pass'];
+
+                            if ($last_sent_code_to_user > 0) {
+                                return 'code' . $last_sent_code_to_user;
+                            } else {
+                                return 'err: code is empty! (probably user was not found)';
+                            }
+                        }
+                    } else {
+                        return 'err: was not ok';
+                    }
+                }
+            }
+
+        }
+        return "err";
+    }
+
+    // public function create() {
 //     return view('Users.create');
 // }
 
-// public function store(Request $request) {
+    // public function store(Request $request) {
 //     $command = new UserCreateCommand($request->name, $request->price);
 //     $this->UserCommandHandler->handleUserCreateCommand($command);
 //     return redirect()->route('Users.index');
 // }
 
-// public function show($id) {
+    // public function show($id) {
 //     $User = $this->UserRepository->findById($id);
 //     return view('Users.show', compact('User'));
 // }
 
-// public function edit($id) {
+    // public function edit($id) {
 //     $User = $this->UserRepository->findById($id);
 //     return view('Users.edit', compact('User'));
 // }
 
-// public function update(Request $request, $id) {
+    // public function update(Request $request, $id) {
 //     $command = new UserUpdateCommand($id, $request->name, $request->price);
 //     $this->UserCommandHandler->handleUserUpdateCommand($command);
 //     return redirect()->route('Users.index');
 // }
 
-// public function destroy($id) {
+    // public function destroy($id) {
 //     $command = new UserDeleteCommand($id);
 //     $this->UserCommandHandler->handleUserDeleteCommand($command);
 //     return redirect()->route('Users.index');
