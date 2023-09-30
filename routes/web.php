@@ -18,3 +18,43 @@ Route::get('/test', 'App\Http\Controllers\UserController@test');
 Route::get('logout', 'App\Http\Controllers\UserController@logout')->name('logout');
 
 Route::get('/mainWebsite', 'App\Http\Controllers\HomeController@index')->name('mainWebsite');
+
+use GuzzleHttp\Client;
+use GuzzleHttp\Exception\RequestException;
+
+Route::get('/test', function(){
+
+    $clientId = '492210773008-hu977kfkl5ko09cuch890454am9kqdb8.apps.googleusercontent.com';
+    $clientSecret = 'your-client-secret';
+    $redirectUri = 'your-redirect-uri';
+    $authorizationUrl = 'authorization-url'; // URL احراز هویت سرویس OAuth2
+    $tokenUrl = 'token-url'; // URL دریافت توکن سرویس OAuth2
+    
+    // اطلاعات احراز هویت کاربر
+    $code = 'AIzaSyCHBr4fDo1BzxpldP2SQobMIRzoOJPRQlw'; // کد احراز هویت کاربر
+    
+    $tokenParams = [
+        'code' => $code,
+        'client_id' => $clientId,
+        'client_secret' => $clientSecret,
+        'redirect_uri' => $redirectUri,
+        'grant_type' => 'authorization_code',
+    ];
+    
+    $client = new Client();
+    
+    try {
+        $response = $client->post($tokenUrl, [
+            'form_params' => $tokenParams,
+        ]);
+    
+        $body = json_decode($response->getBody());
+        $accessToken = $body->access_token;
+    
+        // در اینجا می‌توانید از accessToken برای درخواست‌های بعدی خود استفاده کنید.
+        echo "accessToken: " . $accessToken;
+    } catch (RequestException $e) {
+        echo "Error: " . $e->getMessage();
+    }
+    
+})->name('sasada');
