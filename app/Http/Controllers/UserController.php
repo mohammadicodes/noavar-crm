@@ -56,7 +56,7 @@ class UserController extends Controller
 
                 if ($rows) {
 
-                    $set_deatils_used_query = DB::statement(
+                    $set_deatils_used_query = \DB::statement(
                         "UPDATE `0sms` SET `details`='used' WHERE `time` > ? and `sender` LIKE ? AND `content` LIKE ? AND `details` is null",
                         [$time_offset, $phone, $user_sent_login_keyword]
                     );
@@ -70,7 +70,7 @@ class UserController extends Controller
                             if ($last_sent_code_to_user > 0) {
                                 return [
                                     "result" => [
-                                        'code' =>$last_sent_code_to_user;
+                                        'generatedCode' =>$last_sent_code_to_user
                                     ],
                                     "msg" => "",
                                     "code" => 200,
