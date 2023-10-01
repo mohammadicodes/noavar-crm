@@ -182,7 +182,7 @@ class UserController extends Controller
             ],
             "msg" => null,
             "code" => 200,
-            "status" => false,
+            "status" => true,
             "token" => null,
         ];
     }
