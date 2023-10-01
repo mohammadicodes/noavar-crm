@@ -147,6 +147,7 @@ class UserController extends Controller
 
         $dialog = new \App\Models\Application\Dialog();
         $dialog->user_id = $userID;
+        $dialog->class_id = $request->class_id;
         $dialog->save();
 
         return [
@@ -162,7 +163,7 @@ class UserController extends Controller
 
     public function check_dialog($userID, Request $request)
     {
-        $dialog = \App\Models\Application\Dialog::where('user_id', $userID)->exists();
+        $dialog = \App\Models\Application\Dialog::where('user_id', $userID)->where('class_id', $request->class_id)->exists();
 
         if ($dialog) {
             return [
