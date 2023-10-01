@@ -151,7 +151,7 @@ class UserController extends Controller
 
         return [
             "result" => [
-                "status"=> 'approved'
+                "doesUserJoinedClassGroup"=> true
             ],
             "msg" => "",
             "code" => 200,
@@ -167,7 +167,7 @@ class UserController extends Controller
         if ($dialog) {
             return [
                 "result" => [
-                    "status"=> 'approved'
+                    "doesUserJoinedClassGroup"=> true
                 ],
                 "msg" => null,
                 "code" => 200,
@@ -178,7 +178,7 @@ class UserController extends Controller
 
         return [
             "result" => [
-                "status"=> 'not_approved'
+                "doesUserJoinedClassGroup"=> false
             ],
             "msg" => null,
             "code" => 200,
