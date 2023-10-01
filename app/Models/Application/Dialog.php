@@ -10,7 +10,7 @@ class Dialog extends Model
     use HasFactory;
     
     protected $connection = 'application';
-    protected $table = 'application__dialog';
+    protected $table = 'dialog';
     protected $primaryKey = 'id';
     public $timestamps = false;
     protected $fillable = [
