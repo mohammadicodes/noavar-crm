@@ -41,9 +41,9 @@ class UserController extends Controller
     {
         $user_sent_login_keyword = "1"; // users should send this to our receiver number.
 
-        if (isset($_GET['phone'])) {
+        if ($request->has('mobile')) {
 
-            $phone = $request->phone;
+            $phone = $request->mobile;
 
             $time_offset = strtotime("now") - (24 * 3600); // today
 
@@ -78,15 +78,55 @@ class UserController extends Controller
                                     "token" => null,
                                 ];
                             }
+
+                            return [
+                                "result" => null,
+                                "msg" => "کد تولید نشده",
+                                "code" => 200,
+                                "status" => false,
+                                "token" => null,
+                            ];
                         }
+
+                        return [
+                            "result" => null,
+                            "msg" => "کاربر یافت نشد",
+                            "code" => 200,
+                            "status" => false,
+                            "token" => null,
+                        ];
                     }
+
+                    return [
+                        "result" => null,
+                        "msg" => "خطا در برقراری با دیتابیس",
+                        "code" => 200,
+                        "status" => false,
+                        "token" => null,
+                    ];
                 }
+
+                return [
+                    "result" => null,
+                    "msg" => "هنوز پیامی از سمت کاربر دریافت نشده است",
+                    "code" => 200,
+                    "status" => false,
+                    "token" => null,
+                ];
+
             }
+            return [
+                "result" => null,
+                "msg" => "موبایل باید 11 رقم باشد",
+                "code" => 200,
+                "status" => false,
+                "token" => null,
+            ];
         }
 
         return [
             "result" => null,
-            "msg" => "هنوز پیامی از سمت کاربر دریافت نشده است",
+            "msg" => "موبایل باید ارسال شود",
             "code" => 200,
             "status" => false,
             "token" => null,
