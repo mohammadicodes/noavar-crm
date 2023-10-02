@@ -135,7 +135,7 @@ class UserController extends Controller
 
     public function submit_dialog($userID, Request $request)
     {
-        if($this->check_dialog($userID, $request)['status']) {
+        if($this->check_dialog($userID, $request)['result']['doesUserJoinedClassGroup']) {
             return [
                 "result" => null,
                 "msg" => "قبلا ثبت شده است",
