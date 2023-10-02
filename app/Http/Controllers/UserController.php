@@ -140,7 +140,7 @@ class UserController extends Controller
                 "result" => null,
                 "msg" => "قبلا ثبت شده است",
                 "code" => 200,
-                "status" => false,
+                "status" => true,
                 "token" => null,
             ];
         }
