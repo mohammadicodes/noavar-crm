@@ -149,7 +149,7 @@ class UserController extends Controller
         $dialog->user_id = $userID;
         $dialog->class_id = $request->class_id;
         $dialog->save();
-
+        
         return [
             "result" => [
                 "doesUserJoinedClassGroup"=> true

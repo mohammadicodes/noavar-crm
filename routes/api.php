@@ -273,6 +273,13 @@ Route::group([
                             // یکی از دوره های یک کاربر (courseID)
                             Route::group(['prefix' => '/{courseID}'], function () {
 
+                                Route::group(['prefix' => '/link'], function () {
+                                    // گزارش خرابی لینک
+                                    // users/{userID}/courses/{courseID}/link/failure
+                                    Route::post('/failure', [\App\Http\Controllers\CourseController::class, 'link_failure']);
+                                });
+
+
                                 // گرفتن (مشخصات کلی) یکی از دوره های یک کاربر
                                 // TODO: Should be implemented if it's necessary.
                                 // users/{userID}/courses/{courseID}/general
