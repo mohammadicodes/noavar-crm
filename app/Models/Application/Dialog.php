@@ -12,7 +12,6 @@ class Dialog extends Model
     protected $connection = 'application';
     protected $table = 'dialog';
     protected $primaryKey = 'id';
-    public $timestamps = false;
     protected $fillable = [
         'id',   
         'user_id',
