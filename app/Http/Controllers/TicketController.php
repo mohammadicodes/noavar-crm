@@ -140,7 +140,7 @@ class TicketController extends Controller
 
         if(count($res) == 0) {
             return response()->json([
-                'status' => true,
+                'status' => false,
                 'code' => 200,
                 'msg' => 'لیست تیکت های شما خالی می‌باشد',
                 'token' => null,
