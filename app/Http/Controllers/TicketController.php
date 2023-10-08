@@ -137,6 +137,16 @@ class TicketController extends Controller
     public function all(Request $request, $userID)
     {
         $res = $this->TicketRepository->getListTickets($userID);
+
+        if(count($res) == 0) {
+            return response()->json([
+                'status' => true,
+                'code' => 200,
+                'msg' => 'لیست تیکت های شما خالی می‌باشد',
+                'token' => null,
+                'result' => null
+            ]);
+        }
         $result = [];
 
         foreach ($res as $row) {
