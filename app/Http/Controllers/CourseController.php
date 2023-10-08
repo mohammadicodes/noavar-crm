@@ -25,8 +25,6 @@ class CourseController extends Controller
             //telegram -1001985242148
             //eitaa 9418951
 
-            //SELECT * FROM `fef_posts` WHERE `ID` = 43392766
-
             $course = \DB::select("SELECT * FROM `fef_posts` WHERE `ID` = ?", [$post_id]);
 
             if ($course) {
@@ -35,7 +33,7 @@ class CourseController extends Controller
 
                 $link_edit = "https://noavarpub.com/wp-admin/post.php?post=$post_id&action=edit#class_details";
 
-                $txt = "گزارش خرابی لینک گروه\nعنوان کلاس : $course_title\nلینک خراب : $class_details_eitaaGroupLink_invite_link\nصفحه ویرایش در وردپرس: $link_edit\n.";
+                $txt = "گزارش خرابی لینک گروه\nعنوان کلاس : $course_title\nلینک خراب : $class_details_eitaaGroupLink_invite_link\nصفحه ویرایش در وردپرس: $link_edit\nکاربر گزارش دهنده : $userID.";
 
                 $this->TicketFunctions->sendEitaaMessage($txt, '9418951', '', 'false', '', 1, 23);
                 $this->TicketFunctions->sendTelegramMessage($txt, '-1001985242148', '', 'false', '', 1, 23);

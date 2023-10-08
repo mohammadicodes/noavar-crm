@@ -35,8 +35,7 @@
         "psr-4": {
             "App\\": "app/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/",
-            "Noavarpub\\Crm\\": "../../alisol_plugins/CRM1/src"
+            "Database\\Seeders\\": "database/seeders/"
         },
         "classmap": [
             "app/Commands/*",
@@ -47,10 +46,7 @@
             "app/Classes/*"
         ],
         "files": [
-            "../../noavar-inc2/autoload.php",
-            "app/helpers.php",
-            "../../alisol_plugins/CRM1/src/helpers.php",
-            "../../alisol_plugins/CRM1/src/custom-config.php"
+            "app/helpers.php"
         ]
     },
     "autoload-dev": {
