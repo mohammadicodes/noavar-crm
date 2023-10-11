@@ -11,6 +11,7 @@ if (!function_exists('custom_helpers_defined')) {
         return count(array_intersect($arr1, $arr2)) > 0;
     }
 
+
     function get_route($routeName)
     {
         $url = url(route($routeName));
