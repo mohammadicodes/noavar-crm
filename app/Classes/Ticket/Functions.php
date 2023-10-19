@@ -753,12 +753,26 @@ device_name: ' . $device_name . '
 						'user_ids' => $user_ids
 					);
 
-					$ch = curl_init($url);
-					curl_setopt($ch, CURLOPT_POST, 1);
-					curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($postData));
-					curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-					$response = curl_exec($ch);
-					curl_close($ch);
+					$curl = curl_init();
+
+					curl_setopt_array($curl, array(
+					CURLOPT_URL => $url,
+					CURLOPT_RETURNTRANSFER => true,
+					CURLOPT_ENCODING => '',
+					CURLOPT_MAXREDIRS => 10,
+					CURLOPT_TIMEOUT => 0,
+					CURLOPT_FOLLOWLOCATION => true,
+					CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+					CURLOPT_CUSTOMREQUEST => 'POST',
+					CURLOPT_POSTFIELDS => json_encode($postData,256|64),
+					CURLOPT_HTTPHEADER => array(
+						'Content-Type: application/json',
+					),
+					));
+
+					$response = curl_exec($curl);
+
+					curl_close($curl);
 			}
 		}
 	}
