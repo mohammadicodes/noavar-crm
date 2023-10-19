@@ -718,28 +718,47 @@ device_name: ' . $device_name . '
 				$this->sendTicketMessage($sms_params, 0, 23);
 			} else {
 	
-				$jdf = new \App\Date\Jdf();
-				$currentDayOfWeek = $jdf->jdate('N', '', 'Asia/Tehran', 'en');
-				$currentHour = $jdf->jdate('H', '', 'Asia/Tehran', 'en');
+				// $jdf = new \App\Date\Jdf();
+				// $currentDayOfWeek = $jdf->jdate('N', '', 'Asia/Tehran', 'en');
+				// $currentHour = $jdf->jdate('H', '', 'Asia/Tehran', 'en');
 	
-				$holidaysDate = new \App\Date\holidaysDate();
-				if (
-					($holidaysDate->today()) ||
-					((($currentDayOfWeek >= 1 && $currentDayOfWeek <= 4) || $currentDayOfWeek == 7) && ($currentHour < 9 || $currentHour > 17)) ||
-					($currentDayOfWeek == 5 && ($currentHour < 9 || $currentHour > 14)) ||
-					($currentDayOfWeek == 6)
-				) {
+				// $holidaysDate = new \App\Date\holidaysDate();
+				// if (
+				// 	($holidaysDate->today()) ||
+				// 	((($currentDayOfWeek >= 1 && $currentDayOfWeek <= 4) || $currentDayOfWeek == 7) && ($currentHour < 9 || $currentHour > 17)) ||
+				// 	($currentDayOfWeek == 5 && ($currentHour < 9 || $currentHour > 14)) ||
+				// 	($currentDayOfWeek == 6)
+				// ) {
+				// 	$operators = $this->GetUsersByDepartmentId($department_id);
+				// 	foreach ($operators as $user) {
+				// 		$sms_params = [
+				// 			'tell' => $user->mobile,
+				// 			'status' => 5,
+				// 			'tid' => $tid,
+				// 			'cid' => 2,
+				// 		];
+				// 		$this->sendTicketMessage($sms_params, 8, 22);
+				// 	}
+				// }
+
+					$url = 'https://noavarpub.com/alisol_plugins/CRM1/api/notification/send';
+					$user_ids = [];
 					$operators = $this->GetUsersByDepartmentId($department_id);
-					foreach ($operators as $user) {
-						$sms_params = [
-							'tell' => $user->mobile,
-							'status' => 5,
-							'tid' => $tid,
-							'cid' => 2,
-						];
-						$this->sendTicketMessage($sms_params, 8, 22);
-					}
-				}
+
+					foreach ($operators as $user) $user_ids[] = $user->id;
+
+					$postData = array(
+						'title' => 'تیکت',
+						'body'=> $text,
+						'user_ids' => $user_ids
+					);
+
+					$ch = curl_init($url);
+					curl_setopt($ch, CURLOPT_POST, 1);
+					curl_setopt($ch, CURLOPT_POSTFIELDS, $postData);
+					curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+					$response = curl_exec($ch);
+					curl_close($ch);
 			}
 		}
 	}
