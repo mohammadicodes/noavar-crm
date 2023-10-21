@@ -747,32 +747,8 @@ device_name: ' . $device_name . '
 
 					foreach ($operators as $user) $user_ids[] = $user->id;
 
-					$postData = array(
-						'title' => 'تیکت',
-						'body'=> $text,
-						'user_ids' => $user_ids
-					);
-
-					$curl = curl_init();
-
-					curl_setopt_array($curl, array(
-					CURLOPT_URL => $url,
-					CURLOPT_RETURNTRANSFER => true,
-					CURLOPT_ENCODING => '',
-					CURLOPT_MAXREDIRS => 10,
-					CURLOPT_TIMEOUT => 0,
-					CURLOPT_FOLLOWLOCATION => true,
-					CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-					CURLOPT_CUSTOMREQUEST => 'POST',
-					CURLOPT_POSTFIELDS => json_encode($postData,256|64),
-					CURLOPT_HTTPHEADER => array(
-						'Content-Type: application/json',
-					),
-					));
-
-					$response = curl_exec($curl);
-
-					curl_close($curl);
+					$FCM = new \Notify\FCM();
+					$FCM->send('تیکت', $text, $user_ids);
 			}
 		}
 	}
