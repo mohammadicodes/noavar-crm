@@ -8,7 +8,7 @@ class FCM
 
     public function __construct()
     {
-        $this->service_server_url = 'https://noavarpub.com/alisol_plugins/CRM1/api/notification/send';
+        $this->service_server_url = env('FCM_URL');
     }
 
     public function send($title, $body, $user_ids)
