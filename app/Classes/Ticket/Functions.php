@@ -707,6 +707,14 @@ device_name: ' . $device_name . '
 
 		$this->sendTelegramMessage($text, $telegramsChannelByDepartmentId[$department_id], '', 'false', '', 1, 23);
 
+		$user_ids = [];
+		$operators = $this->GetUsersByDepartmentId($department_id);
+
+		foreach ($operators as $user) $user_ids[] = $user->id;
+
+		$FCM = new \Notify\FCM();
+		$FCM->send('تیکت', $text, $user_ids);
+
 		if($isSendSMS){
 			if($department_id == 1){
 				$sms_params = [
@@ -729,7 +737,7 @@ device_name: ' . $device_name . '
 				// 	($currentDayOfWeek == 5 && ($currentHour < 9 || $currentHour > 14)) ||
 				// 	($currentDayOfWeek == 6)
 				// ) {
-				// 	$operators = $this->GetUsersByDepartmentId($department_id);
+				
 				// 	foreach ($operators as $user) {
 				// 		$sms_params = [
 				// 			'tell' => $user->mobile,
@@ -740,14 +748,6 @@ device_name: ' . $device_name . '
 				// 		$this->sendTicketMessage($sms_params, 8, 22);
 				// 	}
 				// }
-
-					$user_ids = [];
-					$operators = $this->GetUsersByDepartmentId($department_id);
-
-					foreach ($operators as $user) $user_ids[] = $user->id;
-
-					$FCM = new \Notify\FCM();
-					$FCM->send('تیکت', $text, $user_ids);
 			}
 		}
 	}
