@@ -741,7 +741,6 @@ device_name: ' . $device_name . '
 				// 	}
 				// }
 
-					$url = 'https://noavarpub.com/alisol_plugins/CRM1/api/notification/send';
 					$user_ids = [];
 					$operators = $this->GetUsersByDepartmentId($department_id);
 
