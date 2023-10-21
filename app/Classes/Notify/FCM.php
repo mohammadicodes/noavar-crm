@@ -15,7 +15,7 @@ class FCM
     {
         $postData = array(
             'title' => $title,
-            'body'=> $body,
+            'body' => $body,
             'user_ids' => $user_ids,
             "extra_params" => [
                 "data" => [
@@ -23,12 +23,11 @@ class FCM
                 ]
             ]
         );
-        
-        $curl = curl_init();
 
+        $curl = curl_init();
         curl_setopt_array(
             $curl,
-            array(
+            [
                 CURLOPT_URL => $this->service_server_url,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => '',
@@ -38,14 +37,10 @@ class FCM
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => 'POST',
                 CURLOPT_POSTFIELDS => json_encode($postData, 256 | 64),
-                CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/json',
-                ),
-            )
+                CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            ]
         );
-
         $response = curl_exec($curl);
-
         curl_close($curl);
 
         return $response;
