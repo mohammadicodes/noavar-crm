@@ -11,17 +11,21 @@ class FCM
         $this->service_server_url = env('FCM_URL');
     }
 
-    public function send($title, $body, $user_ids)
+    public function extraParams($extra_params = []){
+
+        $extra_params["data"] = [
+            "periority" => "high"
+        ];
+        return $extra_params;
+    }
+
+    public function send($title, $body, $user_ids, $extraParams = [])
     {
         $postData = array(
             'title' => $title,
             'body' => $body,
             'user_ids' => $user_ids,
-            "extra_params" => [
-                "data" => [
-                    "periority" => "high"
-                ]
-            ]
+            "extra_params" => $this->extraParams($extraParams)
         );
 
         $curl = curl_init();
