@@ -219,6 +219,16 @@ Route::group([
                                     require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/search/get.php");
                                 });
 
+                                Route::group(['prefix' => '/file'], function () {
+    
+                                    // گرفتن "فایل" یکی از کتاب های الکترونیکی یک کاربر
+                                    // https://npub.ir/FAQ/?445
+                                    Route::post('/getDownloadInfo', function (Request $request, $userID, $ebookID) {
+                                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/file/get.php");
+                                    });
+                                    
+                                });
+                                
                                 // صفحات یکی از کتاب های الکترونیکی یک کاربر
                                 Route::group(['prefix' => '/pages'], function () {
 
@@ -226,7 +236,7 @@ Route::group([
                                     Route::group(['prefix' => '/{pageID}'], function () {
 
                                         // گرفتن "محتوای یکی از صفحات" یکی از کتاب الکترونیکی یک کاربر
-                                        // https://npub.ir/FAQ/?295
+                                        // https://npub.ir/FAQ/?294
                                         Route::post('/imageContent', function (Request $request, $userID, $ebookID, $pageID) {
                                             require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/page/get.php");
                                         });
