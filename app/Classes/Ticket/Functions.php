@@ -683,6 +683,11 @@ device_name: ' . $device_name . '
 		return $this->insert('ti_ticket_state', $ticket_state_array);
 	}
 
+	public function sendFcm($title, $text, $user_ids) {
+		$FCM = new \Notify\FCM();
+		$FCM->send($title, $text, $user_ids);
+	}
+
 	public function sendSmsForOperators($sid, $tid, $text = null, $isSendSMS = true)
 	{
 		$text = $text ?: "تیکت جدید ثبت گردید \n https://npub.ir/tk/?tid=$tid"; // &cid=2
@@ -712,8 +717,7 @@ device_name: ' . $device_name . '
 
 		foreach ($operators as $user) $user_ids[] = $user->id;
 
-		$FCM = new \Notify\FCM();
-		$FCM->send('تیکت', $text, $user_ids);
+		$this->sendFcm('تیکت', $text, $user_ids);
 
 		if($isSendSMS){
 			if($department_id == 1){
