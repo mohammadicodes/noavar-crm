@@ -16,7 +16,6 @@ class FCM
         $extra_params["data"] = [
             "periority" => "high"
         ];
-
         return $extra_params;
     }
 
