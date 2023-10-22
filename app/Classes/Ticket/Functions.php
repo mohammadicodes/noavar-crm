@@ -683,9 +683,19 @@ device_name: ' . $device_name . '
 		return $this->insert('ti_ticket_state', $ticket_state_array);
 	}
 
-	public function sendFcm($title, $text, $user_ids) {
+	public function sendFcm($ticket_id, $title, $text, $user_ids) {
+
+		$extraParams = [
+			"notification" => [
+				"android_channel_id" => "UserTicketsStatus"
+			],
+			"data" => [
+				"linkToLoad"=> "https://npub.ir/tk/?tid=$ticket_id"
+			]
+		];
+
 		$FCM = new \Notify\FCM();
-		$FCM->send($title, $text, $user_ids);
+		$FCM->send($title, $text, $user_ids, $extraParams);
 	}
 
 	public function sendSmsForOperators($sid, $tid, $text = null, $isSendSMS = true)
@@ -717,7 +727,7 @@ device_name: ' . $device_name . '
 
 		foreach ($operators as $user) $user_ids[] = $user->id;
 
-		$this->sendFcm('تیکت', $text, $user_ids);
+		$this->sendFcm($tid, 'تیکت', $text, $user_ids);
 
 		if($isSendSMS){
 			if($department_id == 1){
