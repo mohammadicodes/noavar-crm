@@ -690,7 +690,8 @@ device_name: ' . $device_name . '
 				"android_channel_id" => "UserTicketsStatus"
 			],
 			"data" => [
-				"linkToLoad"=> "https://npub.ir/tk/?tid=$ticket_id"
+				"action"=>"openInBrowser",
+				"action_data"=> "https://npub.ir/tk/?tid=$ticket_id"
 			]
 		];
 

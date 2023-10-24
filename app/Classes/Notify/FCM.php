@@ -13,9 +13,7 @@ class FCM
 
     public function extraParams($extra_params = []){
 
-        $extra_params["data"] = [
-            "periority" => "high"
-        ];
+        $extra_params["data"]["periority"] = "high";
         return $extra_params;
     }
 
