@@ -956,16 +956,16 @@ class Database
 		$thisUser = $this->GetUser($user_id);
 		$thisTicket = $this->GetTicket($tid);
 
-		if ($thisUser && $thisTicket) {
-			$sms_params = [
-				'tell' => $thisUser['Mobile'],
-				'status' => 7,
-				'tid' => $tid,
-				'cid' => $thisTicket['category_id']
-			];
+		// if ($thisUser && $thisTicket) {
+		// 	$sms_params = [
+		// 		'tell' => $thisUser['Mobile'],
+		// 		'status' => 7,
+		// 		'tid' => $tid,
+		// 		'cid' => $thisTicket['category_id']
+		// 	];
 
-			$this->sendTicketMessage($sms_params, 7, 22);
-		}
+		// 	$this->sendTicketMessage($sms_params, 7, 22);
+		// }
 
 		return \App\Handlers\Ticket\TicketHandler::update($TicketUpdateCommand);
 	}
