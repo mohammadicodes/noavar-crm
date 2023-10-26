@@ -408,6 +408,10 @@ Route::group([
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/logger.php");
                             });
 
+                            // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
+                            // apps/logs/normal/android/downloaded/video
+                            Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'videoDownloaded']);
+
                         });
 
                         // اپلیکیشن ویندوز (windows)
@@ -419,6 +423,10 @@ Route::group([
                             Route::any('/submitNew', function (Request $request) {
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/v/logger.php");
                             });
+
+                            // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
+                            // apps/logs/normal/windows/downloaded/video
+                            Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'videoDownloaded']);
 
                         });
 
