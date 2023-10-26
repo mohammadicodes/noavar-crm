@@ -17,7 +17,7 @@ class VideoController extends Controller
 
     public function androidVideoDownloaded(Request $request)
     {
-        if ($request->hasAny("user_id", "class_id", "application_id", "video_name", "video_token")) {
+        if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
 
             $this->videoDownloaded($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token);
 
@@ -43,7 +43,7 @@ class VideoController extends Controller
 
     public function windowsVideoDownloaded(Request $request)
     {
-        if ($request->hasAny("user_id", "class_id", "application_id", "video_name", "video_token")) {
+        if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
 
             $this->videoDownloaded($request->user_id, $request->class_id, self::WINDOWS, $request->video_name, $request->video_token);
 
