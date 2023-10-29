@@ -779,18 +779,18 @@ class Database
 			\App\Handlers\Ticket\TakeOverHandler::create($TakeOverCommand);
 		}
 
-		if ($sms_status > 0) {
-			$thisTicket = $this->GetTicket($tid);
+		// if ($sms_status > 0) {
+		// 	$thisTicket = $this->GetTicket($tid);
 
-			$sms_params = [
-				'tell' => $thisTicket['user_mobile'],
-				'status' => $sms_status,
-				'tid' => $tid,
-				'cid' => $thisTicket['category_id']
-			];
+		// 	$sms_params = [
+		// 		'tell' => $thisTicket['user_mobile'],
+		// 		'status' => $sms_status,
+		// 		'tid' => $tid,
+		// 		'cid' => $thisTicket['category_id']
+		// 	];
 
-			$this->sendTicketMessage($sms_params, 9, 22);
-		}
+		// 	$this->sendTicketMessage($sms_params, 9, 22);
+		// }
 	}
 
 	public function checkUserNormal()
