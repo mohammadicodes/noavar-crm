@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Application\videoDownloaded;
+use App\Models\Application\VideoDownloaded;
 
 class VideoController extends Controller
 {
@@ -19,7 +19,7 @@ class VideoController extends Controller
     {
         if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
 
-            $this->videoDownloaded($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token);
+            $this->_videoDownloaded($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token);
 
             return [
                 "result" => true,
@@ -45,7 +45,7 @@ class VideoController extends Controller
     {
         if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
 
-            $this->videoDownloaded($request->user_id, $request->class_id, self::WINDOWS, $request->video_name, $request->video_token);
+            $this->_videoDownloaded($request->user_id, $request->class_id, self::WINDOWS, $request->video_name, $request->video_token);
 
             return [
                 "result" => true,
@@ -66,9 +66,9 @@ class VideoController extends Controller
         ];
     }
 
-    private function videoDownloaded($user_id, $class_id, $application_id, $video_name, $video_token)
+    private function _videoDownloaded($user_id, $class_id, $application_id, $video_name, $video_token)
     {
-        $videoDownloaded = new videoDownloaded();
+        $videoDownloaded = new VideoDownloaded();
         $videoDownloaded->user_id = $user_id;
         $videoDownloaded->class_id = $class_id;
         $videoDownloaded->application_id = $application_id;

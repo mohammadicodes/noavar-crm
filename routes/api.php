@@ -410,7 +410,7 @@ Route::group([
 
                             // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
                             // apps/logs/normal/android/downloaded/video
-                            Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'videoDownloaded']);
+                            Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'androidVideoDownloaded']);
 
                         });
 
@@ -426,7 +426,7 @@ Route::group([
 
                             // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
                             // apps/logs/normal/windows/downloaded/video
-                            Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'videoDownloaded']);
+                            Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoDownloaded']);
 
                         });
 

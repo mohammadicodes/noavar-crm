@@ -5,7 +5,7 @@ namespace App\Models\Application;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class videoDownloaded extends Model
+class VideoDownloaded extends Model
 {
     use HasFactory;
 
