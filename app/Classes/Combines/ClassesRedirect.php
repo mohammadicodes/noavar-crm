@@ -41,4 +41,9 @@ class ClassesRedirect
     {
         return \DB::statement("UPDATE `0classes_redirect` SET `combine_jdate` = ? WHERE `id` = ?", [$dates, $id]);
     }
+    
+    public function removeClass($id){
+        return \DB::statement("DELETE FROM `0classes_redirect` WHERE `id` = ?", [$id]);
+    }
+
 }
