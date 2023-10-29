@@ -622,11 +622,11 @@ device_name: ' . $device_name . '
 				];
 				$state_insert = $this->newTicketState($state_ticket_array);
 				if ($state_insert) {
-					if ($args['tell']) {
-						$sms_url = $this->sendTicketMessage($args);
-						$this->CronJobs->createTaskWithURL('ticket', $sms_url, 'instant');
-					}
-					$this->sendSupportMessage($ticket_link);
+					// if ($args['tell']) {
+					// 	$sms_url = $this->sendTicketMessage($args);
+					// 	$this->CronJobs->createTaskWithURL('ticket', $sms_url, 'instant');
+					// }
+					// $this->sendSupportMessage($ticket_link);
 				}
 			}
 		}
