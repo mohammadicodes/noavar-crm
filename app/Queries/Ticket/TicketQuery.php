@@ -180,7 +180,7 @@ class TicketQuery
     private function _getMyTicketQuery($user_id, $q, $user_ids, $ticket_status = null)
     {
         $tickets = \DB::table('ti_ticket')
-            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
+            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate', 'ti_ticket.updated_at')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->leftjoin('ti_ticket_mark', function ($join) use ($user_id) {
                 $join->on('ti_ticket.id', '=', 'ti_ticket_mark.ticket_id')
@@ -206,7 +206,7 @@ class TicketQuery
     private function _getMyDepartmentTicketQuery($department_ids, $q, $user_ids, $mark_user_id, $ticket_status = null)
     {
         $tickets = \DB::table('ti_ticket')
-            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
+            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate', 'ti_ticket.updated_at')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->leftjoin('ti_ticket_mark', function ($join) use ($mark_user_id) {
@@ -230,7 +230,7 @@ class TicketQuery
     private function _getContentTicketQuery($department_ids, $q, $mark_user_id, $ticket_status = null)
     {
         $tickets = \DB::table('ti_ticket')
-            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate')
+            ->select('ti_ticket.id', 'ti_ticket_mark.ticket_id', 'ti_ticket.ticket_status', 'ti_ticket_state.date as sdate', 'ti_ticket.updated_at')
             ->join('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
             ->join('ti_state', 'ti_ticket_state.completed_state_id', '=', 'ti_state.id')
             ->join('ti_response', 'ti_ticket.id', '=', 'ti_response.ticket_id')
@@ -280,7 +280,7 @@ class TicketQuery
             ->limit($limit)
             ->orderBy('ticket_id', 'desc')
             ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
-            ->orderBy('sdate', 'desc')
+            ->orderBy('updated_at', 'desc')
             // ->toSql();
             ->pluck('id')
             ->toArray();
@@ -307,6 +307,7 @@ class TicketQuery
                 'ti_ticket.rating_level',
                 'ti_ticket.average_response',
                 'ti_ticket.comment',
+                'ti_ticket.updated_at',
             )
             ->leftJoin('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
@@ -319,7 +320,7 @@ class TicketQuery
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
             ->orderBy('ticket_id', 'desc')
             ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
-            ->orderBy('sdate', 'desc')
+            ->orderBy('updated_at', 'desc')
             ->get();
 
         return $result;
