@@ -14,6 +14,7 @@ class FcmLog extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'id',   
+        'user_id',
         'message_id',
         'title',
         'content'
