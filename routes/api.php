@@ -411,7 +411,10 @@ Route::group([
                             // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
                             // apps/logs/normal/android/downloaded/video
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'androidVideoDownloaded']);
-
+                            
+                            // ارسال لاگ نوتیفیکشن در اپلیکیشن اندروید
+                            // apps/logs/normal/android/fcm/log
+                            Route::post('/fcm/log', [\App\Http\Controllers\FcmController::class, 'fcmLog']);
                         });
 
                         // اپلیکیشن ویندوز (windows)
