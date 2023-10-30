@@ -307,6 +307,7 @@ class TicketQuery
                 'ti_ticket.rating_level',
                 'ti_ticket.average_response',
                 'ti_ticket.comment',
+                'ti_ticket.updated_at',
             )
             ->leftJoin('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')
@@ -319,7 +320,7 @@ class TicketQuery
             ->whereIn('ti_ticket.id', $MyTicketsAndMyDepartmentTicket)
             ->orderBy('ticket_id', 'desc')
             ->orderByRaw("FIELD(ticket_status, $_getTicketStatusValues)")
-            ->orderBy('sdate', 'desc')
+            ->orderBy('updated_at', 'desc')
             ->get();
 
         return $result;
