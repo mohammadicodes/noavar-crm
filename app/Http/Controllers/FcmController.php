@@ -15,14 +15,12 @@ class FcmController extends Controller
 
     public function fcmLog(Request $request)
     {
-        if ($request->hasAny("user_id", "message_id", "title", "content", "android_channel_id")) {
+        if ($request->hasAny("user_id", "notification_id", "android_channel_id")) {
 
             $FcmLog = new FcmLog();
-            $FcmLog->user_id = $request->user_id;   
+            $FcmLog->user_id = $request->user_id;
+            $FcmLog->notification_id = $request->notification_id;   
             $FcmLog->android_channel_id = $request->android_channel_id;   
-            $FcmLog->message_id = $request->message_id;   
-            $FcmLog->title = $request->title;   
-            $FcmLog->content = $request->content;   
             $FcmLog->save();
             
             return [

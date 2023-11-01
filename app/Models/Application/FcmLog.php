@@ -16,8 +16,6 @@ class FcmLog extends Model
         'id',   
         'user_id',
         'android_channel_id',
-        'message_id',
-        'title',
-        'content',
+        'notification_id',
     ];
 }
