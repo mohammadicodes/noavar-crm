@@ -15,8 +15,9 @@ class FcmLog extends Model
     protected $fillable = [
         'id',   
         'user_id',
+        'android_channel_id',
         'message_id',
         'title',
-        'content'
+        'content',
     ];
 }
