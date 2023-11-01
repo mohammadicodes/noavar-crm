@@ -152,6 +152,23 @@ if (!function_exists('custom_helpers_defined')) {
         return (json_last_error() == JSON_ERROR_NONE) && !is_numeric($string);
     }
 
+    function checkDestructiveUploadedFiles()
+    {
+        foreach ($_FILES as $file) {
+
+            $uploadedFile = $file['tmp_name'][0];
+            $fileExtension = pathinfo($uploadedFile, PATHINFO_EXTENSION);
+
+            if ($fileExtension === 'php')
+                die('فایل PHP مجاز نیست.');
+
+            $fileContent = file_get_contents($uploadedFile);
+            $isMalicious = preg_match('/<\?php|eval|exec|system|shell_exec|passthru/i', $fileContent);
+            if ($isMalicious)
+                die('فایل مخرب است.');
+        }
+    }
+
     if (!function_exists('__')) {
         // override this: laravel/framework/src/Illuminate/Foundation/helpers.php
         // to prevent conflict with WordPress
