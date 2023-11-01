@@ -9,13 +9,17 @@ use App\PostMeta;
 
 class Products
 {
-    public function getProductsByLimitOffset($postPerPage = 10)
+    public function getProductsByLimitOffset($page = 1, $postPerPage = 10)
     {
+        $OFFSET = $page <= 1 ? 0 : $page * $postPerPage;
         $result = [];
-        $posts = Post::where('post_type', 'LIKE', 'product')->where('post_status', 'publish')
-            ->orderBy("post_date", "desc");
+        $posts = \DB::cursor("SELECT * FROM `fef_posts` t 
+        WHERE EXISTS(
+            SELECT tt.term_taxonomy_id FROM `fef_term_relationships` tt 
+            WHERE t.ID = tt.object_id AND tt.term_taxonomy_id = 1653
+        ) ORDER by `ID` LIMIT ? OFFSET ?;", [$postPerPage, $OFFSET]);
 
-        foreach ($posts->cursorPaginate($postPerPage) as $post) {
+        foreach ($posts as $post) {
             $PostMeta = PostMeta::where("post_id", $post->ID)
                 ->whereIn('meta_key', [
                     '_price',
@@ -27,16 +31,15 @@ class Products
                     '_stock',
                     '_yoast_wpseo_primary_product_cat'
                 ])
-                ->get();
+                ->pluck('meta_value', 'meta_key');
 
-            pdd($PostMeta);
-            $result[] = (object) [
+            $result[] = (object) array_merge([
                 "id" => $post->ID,
                 "title" => $post->post_title
-            ];
+            ], $PostMeta->toArray());
         }
 
-        pdd($result);
+        return $result;
     }
 
 }
