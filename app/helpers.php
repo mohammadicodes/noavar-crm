@@ -155,7 +155,8 @@ if (!function_exists('custom_helpers_defined')) {
     function checkDestructiveUploadedFiles()
     {
         foreach ($_FILES as $file) {
-            $uploadedFile = $file['tmp_name'][0];
+            $uploadedFile = $file['tmp_name'][0] ?? $file['tmp_name'];
+            
             $fileExtension = pathinfo($uploadedFile, PATHINFO_EXTENSION);
             if ($fileExtension === 'php')
                 die('فایل PHP مجاز نیست.');

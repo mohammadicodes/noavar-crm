@@ -13,7 +13,7 @@ class FcmLog extends Model
     protected $table = 'fcm_log';
     protected $primaryKey = 'id';
     protected $fillable = [
-        'id',   
+        'id',
         'user_id',
         'android_channel_id',
         'notification_id',
