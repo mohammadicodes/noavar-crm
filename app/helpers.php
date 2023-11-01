@@ -157,7 +157,6 @@ if (!function_exists('custom_helpers_defined')) {
         foreach ($_FILES as $file) {
             $uploadedFile = $file['tmp_name'][0];
             $fileExtension = pathinfo($uploadedFile, PATHINFO_EXTENSION);
-
             if ($fileExtension === 'php')
                 die('فایل PHP مجاز نیست.');
 
