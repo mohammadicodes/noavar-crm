@@ -28,6 +28,8 @@ class Products
                     '_moallef',
                     '_nasher',
                     '_safehat',
+                    '_PrintYear',
+                    '_PrintPeriod',
                     '_stock',
                     '_yoast_wpseo_primary_product_cat'
                 ])
