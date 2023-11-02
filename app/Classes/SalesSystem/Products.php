@@ -33,9 +33,19 @@ class Products
                 ])
                 ->pluck('meta_value', 'meta_key');
 
+            $cat_name = '';
+
+            if ($PostMeta->_yoast_wpseo_primary_product_cat) {
+                $cat = Terms::where('term_id', $PostMeta->_yoast_wpseo_primary_product_cat)->first();
+                if (isset($cat)) {
+                    $cat_name = $cat->name;
+                }
+            }
+
             $result[] = (object) array_merge([
                 "id" => $post->ID,
-                "title" => $post->post_title
+                "title" => $post->post_title,
+                "cat_name" => $cat_name,
             ], $PostMeta->toArray());
         }
 
