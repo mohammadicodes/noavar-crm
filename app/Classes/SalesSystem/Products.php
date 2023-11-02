@@ -41,4 +41,15 @@ class Products
 
         return $result;
     }
+
+    public function getCountProductsByLimitOffset()
+    {
+        $posts = \DB::select("SELECT COUNT(t.ID) as c FROM `fef_posts` t 
+        WHERE EXISTS(
+            SELECT tt.term_taxonomy_id FROM `fef_term_relationships` tt 
+            WHERE t.ID = tt.object_id AND tt.term_taxonomy_id = 1653
+        );");
+
+        return $posts[0]->c;
+    }
 }

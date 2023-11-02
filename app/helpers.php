@@ -156,7 +156,7 @@ if (!function_exists('custom_helpers_defined')) {
     {
         foreach ($_FILES as $file) {
             $uploadedFile = $file['tmp_name'][0] ?? $file['tmp_name'];
-            
+
             $fileExtension = pathinfo($uploadedFile, PATHINFO_EXTENSION);
             if ($fileExtension === 'php')
                 die('فایل PHP مجاز نیست.');
@@ -166,6 +166,54 @@ if (!function_exists('custom_helpers_defined')) {
             if ($isMalicious)
                 die('فایل مخرب است.');
         }
+    }
+
+    function keepGetParams($withOut = null)
+    {
+        $getParams = '?';
+        foreach ($_GET as $key => $value) {
+            if ($key == $withOut)
+                continue;
+            $getParams .= "$key=$value&";
+        }
+
+        $currentUrl = $_SERVER['PHP_SELF'] . $getParams;
+
+        return $currentUrl;
+    }
+
+    function calcuteVisibleItemCount()
+    {
+        $visibleItemCount = 11;
+
+        if ($visibleItemCount % 2 != 0)
+            $visibleItemCount++;
+
+
+        $HalfVisibleItemCount = ($visibleItemCount / 2);
+
+        return ['visibleItemCount' => $visibleItemCount, 'halfVisibleItemCount' => $HalfVisibleItemCount];
+    }
+
+    function calcuteStartEndOfPaginateItem($currentPage, $HalfVisibleItemCount, $totalPage)
+    {
+
+        if ($currentPage - $HalfVisibleItemCount > 0)
+            $startCountPaginate = $currentPage - $HalfVisibleItemCount;
+        else
+            $startCountPaginate = 1;
+
+
+        // 14102 + 6 > 14104
+
+        if ($currentPage + $HalfVisibleItemCount < $totalPage)
+            $endCountPaginate = $currentPage + $HalfVisibleItemCount;
+        else
+            $endCountPaginate = $totalPage;
+
+
+        return ['startCountPaginate' => $startCountPaginate, 'endCountPaginate' => $endCountPaginate];
+
     }
 
     if (!function_exists('__')) {
