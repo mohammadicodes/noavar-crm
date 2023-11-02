@@ -31,12 +31,12 @@ class Products
                     '_stock',
                     '_yoast_wpseo_primary_product_cat'
                 ])
-                ->pluck('meta_value', 'meta_key');
+                ->pluck('meta_value', 'meta_key')->toArray();
 
             $cat_name = '';
 
-            if ($PostMeta->_yoast_wpseo_primary_product_cat) {
-                $cat = Terms::where('term_id', $PostMeta->_yoast_wpseo_primary_product_cat)->first();
+            if (isset($PostMeta['_yoast_wpseo_primary_product_cat'])) {
+                $cat = Terms::where('term_id', $PostMeta['_yoast_wpseo_primary_product_cat'])->first();
                 if (isset($cat)) {
                     $cat_name = $cat->name;
                 }
@@ -46,7 +46,7 @@ class Products
                 "id" => $post->ID,
                 "title" => $post->post_title,
                 "cat_name" => $cat_name,
-            ], $PostMeta->toArray());
+            ], $PostMeta);
         }
 
         return $result;
