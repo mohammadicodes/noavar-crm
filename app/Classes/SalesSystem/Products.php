@@ -41,5 +41,4 @@ class Products
 
         return $result;
     }
-
 }
