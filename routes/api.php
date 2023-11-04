@@ -260,6 +260,12 @@ Route::group([
                                         require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/setEbookDetails/ForSpecificUser/usermetas/get.php");
                                     });
 
+                                    // ست کردن (گروهی) "شخصی سازی کاربر" برای یکی از کتاب الکترونیکی کاربر
+                                    // https://npub.ir/FAQ/?449
+                                    Route::post('/bulkSet', function (Request $request, $userID, $ebookID) {
+                                        require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/setEbookDetails/ForSpecificUser/usermetas/bulk/get.php");
+                                    });
+
                                 });
                             });
 
