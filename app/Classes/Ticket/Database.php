@@ -1139,6 +1139,13 @@ class Database
 
 	public function addCommentTicket($tid, $msg, $user_id)
 	{
+		$TicketUpdateCommand = new \App\Commands\TicketUpdateCommand();
+		$TicketUpdateCommand->id = $tid;
+		$TicketUpdateCommand->comment = $msg;
+		$TicketUpdateCommand->last_user_comment = $user_id;
+
+		\App\Handlers\Ticket\TicketHandler::update($TicketUpdateCommand);
+
 		$CommentCreateCommand = new \App\Commands\Ticket\CommentCreateCommand();
 		$CommentCreateCommand->ticket_id = $tid;
 		$CommentCreateCommand->user_id = $user_id;
