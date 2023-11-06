@@ -22,5 +22,10 @@ class CommentRepository
     {
         return $this->CommentQuery->findById($id);
     }
+
+    public function getCommentsTicket($ticket_id)
+    {
+        return $this->CommentQuery->getCommentsTicket($ticket_id);
+    }
 }
 
