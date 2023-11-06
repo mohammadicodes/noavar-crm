@@ -14,6 +14,7 @@ use App\Repositories\Ticket\TypeRepository;
 use App\Repositories\Ticket\DepartmentRepository;
 use App\Repositories\Ticket\TakeOverRepository;
 use App\Repositories\Ticket\MarkRepository;
+use App\Repositories\Ticket\CommentRepository;
 
 class Database
 {
@@ -1138,12 +1139,24 @@ class Database
 
 	public function addCommentTicket($tid, $msg, $user_id)
 	{
-		$TicketUpdateCommand = new \App\Commands\TicketUpdateCommand();
-		$TicketUpdateCommand->id = $tid;
-		$TicketUpdateCommand->comment = $msg;
-		$TicketUpdateCommand->last_user_comment = $user_id;
+		$CommentCreateCommand = new \App\Commands\Ticket\CommentCreateCommand();
+		$CommentCreateCommand->ticket_id = $tid;
+		$CommentCreateCommand->user_id = $user_id;
+		$CommentCreateCommand->content = $msg;
 
-		return \App\Handlers\Ticket\TicketHandler::update($TicketUpdateCommand);
+		return \App\Handlers\Ticket\CommentHandler::create($CommentCreateCommand);
+	}
+
+	public function getCommentsTicket($tid)
+	{
+		$CommentRepository = app(CommentRepository::class);
+
+		$commentsTicketList = $CommentRepository->getCommentsTicket($tid)->toArray();
+
+		foreach ($commentsTicketList as &$row)
+			$row['user_name'] = $this->GetUserTitle($row['user_id']);
+
+		return $commentsTicketList;
 	}
 
 	public function serAverageResponseTicket($tid, $average_response)
