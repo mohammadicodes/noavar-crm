@@ -152,9 +152,9 @@ if (!function_exists('custom_helpers_defined')) {
         return (json_last_error() == JSON_ERROR_NONE) && !is_numeric($string);
     }
 
-    function checkDestructiveUploadedFiles()
+    function checkDestructiveUploadedFiles($files)
     {
-        foreach ($_FILES as $file) {
+        foreach ($files as $file) {
             $uploadedFile = $file['tmp_name'][0] ?? $file['tmp_name'];
 
             $fileExtension = pathinfo($uploadedFile, PATHINFO_EXTENSION);
@@ -171,11 +171,12 @@ if (!function_exists('custom_helpers_defined')) {
     function keepGetParams($withOut = null)
     {
         $getParams = '?';
-        foreach ($_GET as $key => $value) {
-            if ($key == $withOut)
-                continue;
+        if ($withOut !== null)
+            if (isset($_GET[$withOut]))
+                unset($_GET[$withOut]);
+
+        foreach ($_GET as $key => $value)
             $getParams .= "$key=$value&";
-        }
 
         $currentUrl = $_SERVER['PHP_SELF'] . $getParams;
 
