@@ -732,15 +732,14 @@ device_name: ' . $device_name . '
 
 		if($isSendSMS){
 			if($department_id == 1){
-				$sms_params = [
-					'tell' => '09123076748',
-					'status' => 10,
-					'tid' => $tid,
-					'cid' => 2,
-				];
-				$this->sendTicketMessage($sms_params, 0, 23);
+				// $sms_params = [
+				// 	'tell' => '09123076748',
+				// 	'status' => 10,
+				// 	'tid' => $tid,
+				// 	'cid' => 2,
+				// ];
+				// $this->sendTicketMessage($sms_params, 0, 23);
 			} else {
-	
 				// $jdf = new \App\Date\Jdf();
 				// $currentDayOfWeek = $jdf->jdate('N', '', 'Asia/Tehran', 'en');
 				// $currentHour = $jdf->jdate('H', '', 'Asia/Tehran', 'en');
@@ -752,7 +751,6 @@ device_name: ' . $device_name . '
 				// 	($currentDayOfWeek == 5 && ($currentHour < 9 || $currentHour > 14)) ||
 				// 	($currentDayOfWeek == 6)
 				// ) {
-				
 				// 	foreach ($operators as $user) {
 				// 		$sms_params = [
 				// 			'tell' => $user->mobile,
