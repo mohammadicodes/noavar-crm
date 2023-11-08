@@ -1146,6 +1146,8 @@ class Database
 
 		\App\Handlers\Ticket\TicketHandler::update($TicketUpdateCommand);
 
+		$this->changeTicketStatus($tid, 'Pending Review', 0);
+
 		$CommentCreateCommand = new \App\Commands\Ticket\CommentCreateCommand();
 		$CommentCreateCommand->ticket_id = $tid;
 		$CommentCreateCommand->user_id = $user_id;
