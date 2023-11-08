@@ -186,12 +186,9 @@ if (!function_exists('custom_helpers_defined')) {
     function calcuteVisibleItemCount()
     {
         $visibleItemCount = 11;
+        $visibleItemCount = ($visibleItemCount % 2 != 0) ? $visibleItemCount + 1 : $visibleItemCount;
 
-        if ($visibleItemCount % 2 != 0)
-            $visibleItemCount++;
-
-
-        $HalfVisibleItemCount = ($visibleItemCount / 2);
+        $HalfVisibleItemCount = $visibleItemCount / 2;
 
         return ['visibleItemCount' => $visibleItemCount, 'halfVisibleItemCount' => $HalfVisibleItemCount];
     }
@@ -204,7 +201,6 @@ if (!function_exists('custom_helpers_defined')) {
         else
             $startCountPaginate = 1;
 
-
         // 14102 + 6 > 14104
 
         if ($currentPage + $HalfVisibleItemCount < $totalPage)
@@ -212,9 +208,7 @@ if (!function_exists('custom_helpers_defined')) {
         else
             $endCountPaginate = $totalPage;
 
-
         return ['startCountPaginate' => $startCountPaginate, 'endCountPaginate' => $endCountPaginate];
-
     }
 
     if (!function_exists('__')) {
@@ -222,13 +216,11 @@ if (!function_exists('custom_helpers_defined')) {
         // to prevent conflict with WordPress
         function __($key = null, $replace = [], $locale = null)
         {
-            if (is_array($replace) === false) {
+            if (is_array($replace) === false)
                 return wp__($key, $replace);
-            }
 
-            if (is_null($key)) {
+            if (is_null($key))
                 return $key;
-            }
 
             return trans($key, $replace, $locale);
         }
