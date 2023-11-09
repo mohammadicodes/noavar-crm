@@ -1324,4 +1324,18 @@ device_name: ' . $device_name . '
 		return $result;
 	}
 
+	public function detectFileExtentionToText($ext) {
+		$exts = [
+			'pdf' =>'پی‌دی‌اف',
+			'png'=>'تصویر',
+			'jpeg'=>'تصویر',
+			'zip'=>'زیپ',
+			'rar'=>'زیپ',
+			'xls'=>'اکسل',
+			'xlsx'=>'اکسل'
+		];
+
+		return $exts[$ext] ?? $ext;
+	}
+
 }
