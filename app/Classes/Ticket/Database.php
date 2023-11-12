@@ -1182,6 +1182,14 @@ class Database
 		return \App\Handlers\TicketCommandHandler::closeTicketsOlderThanDate(date('Y-m-d H:i:s', strtotime('-1 days')));
 	}
 
+	public function forwardTicketToManagmentWhenReplayAfter24Hours()
+	{
+		$ResponseRepository = app(ResponseRepository::class);
+		$responseAfter24To48Hours = $ResponseRepository->getResponseAfter24To48Hours();
+
+		pdd($responseAfter24To48Hours);
+	}
+
 	function storeAssignTicketsToUsers($data)
 	{
 		$this->insert('ti_assign_tickets_to_user', $data);
