@@ -2,8 +2,6 @@
 namespace App\Repositories\Ticket;
 
 use App\Queries\Ticket\ResponseQuery;
-use Illuminate\Support\Str;
-
 
 class ResponseRepository
 {
@@ -82,9 +80,9 @@ class ResponseRepository
         return $this->ResponseQuery->deleteResponseTicket($rid);
     }
 
-    public function getResponseAfter24To48Hours()
+    public function getResponseAfter24Hours()
     {
-        return $this->ResponseQuery->getResponseAfter24To48Hours();
+        return $this->ResponseQuery->getResponseAfter24Hours();
     }
 
 }
