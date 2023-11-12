@@ -82,4 +82,9 @@ class ResponseRepository
         return $this->ResponseQuery->deleteResponseTicket($rid);
     }
 
+    public function getResponseAfter24To48Hours()
+    {
+        return $this->ResponseQuery->getResponseAfter24To48Hours();
+    }
+
 }
