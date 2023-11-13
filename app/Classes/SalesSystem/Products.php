@@ -10,10 +10,16 @@ use App\PostMeta;
 class Products
 {
     public $postPerPage = 10;
-    public function getProductsByLimitOffset($page = 1)
+    public function getProductsByLimitOffset($page = 1, $q = null)
     {
         $OFFSET = $page <= 1 ? 0 : $page * $this->postPerPage;
-        $result = \DB::select("SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `StackRef` = 1 ORDER by `id` DESC LIMIT ? OFFSET ?;", [$this->postPerPage, $OFFSET]);
+        if ($q != null) {
+            // \DB::enableQueryLog(); // Enable query log
+            $result = \DB::select("SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `StackRef` = 1 AND (`PrivateCodeForSort` LIKE ? OR `Barcode` LIKE ? OR `GoodName` LIKE ? OR `BookBinding` LIKE ? OR `nasher` LIKE ?) ORDER by `id` DESC LIMIT ? OFFSET ?", ["%$q%", "%$q%", "%$q%", "%$q%", "%$q%", $this->postPerPage, $OFFSET]);
+            // dd(\DB::getQueryLog()); // Show results of log
+        } else {
+            $result = \DB::select("SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `StackRef` = 1 ORDER by `id` DESC LIMIT ? OFFSET ?;", [$this->postPerPage, $OFFSET]);
+        }
 
         return $result;
     }
