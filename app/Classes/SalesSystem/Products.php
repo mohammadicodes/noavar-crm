@@ -13,7 +13,7 @@ class Products
     public function getProductsByLimitOffset($page = 1)
     {
         $OFFSET = $page <= 1 ? 0 : $page * $this->postPerPage;
-        $result = \DB::select("SELECT * FROM `0mojudi_noavar_parsia_kowsar` t ORDER by `id` DESC LIMIT ? OFFSET ?;", [$this->postPerPage, $OFFSET]);
+        $result = \DB::select("SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `StackRef` = 1 ORDER by `id` DESC LIMIT ? OFFSET ?;", [$this->postPerPage, $OFFSET]);
 
         return $result;
     }
