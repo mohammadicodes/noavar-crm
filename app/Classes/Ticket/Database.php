@@ -1192,13 +1192,14 @@ class Database
 			$ticket_id = $row->ticket_id;
 			$user_id = $row->from_user_id;
 			$department = $this->GetStateTitle($row->to_state);
-			$html = "در بازه زمانی 24 ساعت گذشته تیکت شماره <a target='_blank' href='/projects/ticket/show-ticket.php?Show_Ticket=$ticket_id'>$ticket_id</a> ، از سمت واحد $department ،هنوز پاسخ داده شده . لطفا بررسی نمایید<br>";
-			$this->addTicketForAdmin("دیر پاسخ دادن تیکت $ticket_id", $html, $user_id);
 
 			$ForwardCreateCommand = new \App\Commands\Ticket\ForwardCreateCommand();
 			$ForwardCreateCommand->ticket_id = $ticket_id;
 			$ForwardCreateCommand->response_id = $response_id;
 			\App\Handlers\Ticket\ForwardHandler::create($ForwardCreateCommand);
+
+			$html = "در بازه زمانی 24 ساعت گذشته تیکت شماره <a target='_blank' href='/projects/ticket/show-ticket.php?Show_Ticket=$ticket_id'>$ticket_id</a> ، از سمت واحد $department ،هنوز پاسخ داده شده . لطفا بررسی نمایید<br>";
+			$this->addTicketForAdmin("دیر پاسخ دادن تیکت $ticket_id", $html, $user_id);
 		}
 	}
 
