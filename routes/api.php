@@ -310,6 +310,10 @@ Route::group([
                                     });
 
                                 });
+
+                                // حذف آزمون
+                                // users/{userID}/courses/{courseID}/delete/azmoon
+                                Route::post('/delete/azmoon', [\App\Http\Controllers\CourseController::class, 'delete_azmoon']);
                             });
 
                         });

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Ticket\Functions as TicketFunctions;
+use App\Models\Azmoon\Entries as AzmoonEntries;
 
 class CourseController extends Controller
 {
@@ -62,6 +63,31 @@ class CourseController extends Controller
             'status' => false,
             'code' => 200,
             'msg' => 'لینک کلاس یافت نشد',
+            'token' => null,
+            'result' => null,
+        ]);
+    }
+
+    public function delete_azmoon(Request $request, $userID, $courseID)
+    {
+        $azmoonEntries = AzmoonEntries::where('user_id', $userID)->where('azmoon_id', $request->azmoon_id)->first();
+        if ($azmoonEntries) {
+            $azmoonEntries->deleted_at = date('Y-m-d H:i:s');
+            $azmoonEntries->save();
+
+            return response()->json([
+                'result' => true,
+                'status' => true,
+                'code' => 200,
+                'msg' => '',
+                'token' => null,
+            ]);
+        }
+
+        return response()->json([
+            'status' => false,
+            'code' => 200,
+            'msg' => 'آزمون یافت نشد',
             'token' => null,
             'result' => null,
         ]);
