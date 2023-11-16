@@ -436,7 +436,7 @@ class Database
 		return \App\Handlers\Ticket\TicketHandler::update($TicketUpdateCommand);
 	}
 
-	public function addTicketForAdmin($title, $msg, $user_id)
+	public function addTicketForAdmin($title, $msg, $user_id, $isLateResponse = 0)
 	{
 		$date = new \DateTime(null, new \DateTimeZone('Asia/Tehran'));
 		$time = $date->format('Y-m-d H:i:s');
@@ -450,7 +450,8 @@ class Database
 			'course' => '',
 			'tell' => $this->GetUserMobile($user_id),
 			'ticket_priority' => 'low',
-			'ticket_type' => 'ticket'
+			'ticket_type' => 'ticket',
+			'isLateResponse' => $isLateResponse,
 		);
 
 		$this->Begin_Tr();
