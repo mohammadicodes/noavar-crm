@@ -3,15 +3,16 @@
 namespace App\Models\Ticket;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Model;
 
 class Response extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
+
     protected $connection = 'ticket';
     protected $table = 'response';
     protected $primaryKey = 'id';
-    public $timestamps = false;
     protected $fillable = [
         'id',
         'ticket_id',
