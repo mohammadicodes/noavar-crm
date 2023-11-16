@@ -65,6 +65,7 @@ class ResponseQuery
                 'ti_response.date',
                 'ti_response.from_user_id',
                 'ti_response.answer',
+                'ti_response.deleted_at',
                 'state_from.title AS from_state',
                 'state_to.title AS to_state',
                 'ti_response.rate',
