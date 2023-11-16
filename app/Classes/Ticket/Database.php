@@ -1199,7 +1199,7 @@ class Database
 			$ForwardCreateCommand->response_id = $response_id;
 			\App\Handlers\Ticket\ForwardHandler::create($ForwardCreateCommand);
 
-			$html = "در بازه زمانی 24 ساعت گذشته تیکت شماره <a target='_blank' href='/projects/ticket/show-ticket.php?Show_Ticket=$ticket_id'>$ticket_id</a> ، از سمت واحد $department ،هنوز پاسخ داده شده . لطفا بررسی نمایید<br>";
+			$html = "در بازه زمانی 24 ساعت گذشته تیکت شماره <a target='_blank' href='/projects/ticket/show-ticket.php?Show_Ticket=$ticket_id&showResponse=$response_id'>$ticket_id</a> ، از سمت واحد $department ،هنوز پاسخ داده شده . لطفا بررسی نمایید<br>";
 			$this->addTicketForAdmin("دیر پاسخ دادن تیکت $ticket_id", $html, $user_id, 1);
 		}
 	}
