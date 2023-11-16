@@ -10,4 +10,5 @@ class ResponseUpdateCommand {
     public $from_state;
     public $to_state;
     public $rate = 0;
+    public $deleted_at;
 }
