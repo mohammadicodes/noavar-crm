@@ -7,6 +7,7 @@ use App\Commands\TicketDeleteCommand;
 use App\Commands\Ticket\ResponseCreateCommand;
 use App\Models\Ticket;
 use App\Models\Ticket\Response;
+use Closure;
 
 class TicketCommandHandler
 {
@@ -39,7 +40,7 @@ class TicketCommandHandler
         return $ticket->id;
     }
 
-    public static function closeTicketsOlderThanDate($date)
+    public static function closeTicketsOlderThanDate($date, callable $callback = null)
     {
         $tickets = Ticket::where('ticket_status', 'Replied')->get();
 
@@ -51,6 +52,10 @@ class TicketCommandHandler
 
             if ($secondTimestamp < $firstTimestamp) {
                 $ticket->update(['ticket_status' => 'Closed']);
+            }
+
+            if($callback != null) {
+                $callback($ticket);
             }
         }
         return true;

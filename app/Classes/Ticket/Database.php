@@ -926,7 +926,7 @@ class Database
 		return $this->addTicketJson($tid, $js, $state_id);
 	}
 
-	public function addTicketJson($tid, $json, $state_id, $user_id = null)
+	public function addTicketJson($tid, $json, $state_id = 7, $user_id = null)
 	{
 		$user_id = $user_id ?? $_SESSION['UID'];
 		$ResponseCreateCommand = new \App\Commands\Ticket\ResponseCreateCommand();
@@ -1135,6 +1135,8 @@ class Database
 	{
 		// $TicketRepository = app(TicketRepository::class);
 		// return $TicketRepository->closeTicket($tid);
+		$js = json_encode(['type' => 'closeTicket', 'userId' => $_SESSION['UID']]);
+		$this->addTicketJson($tid, $js);
 		return $this->changeTicketStatus($tid, 'Closed', 0);
 	}
 
@@ -1180,7 +1182,10 @@ class Database
 
 	public function close_ticket_after_user_not_response_2_days()
 	{
-		return \App\Handlers\TicketCommandHandler::closeTicketsOlderThanDate(date('Y-m-d H:i:s', strtotime('-1 days')));
+		return \App\Handlers\TicketCommandHandler::closeTicketsOlderThanDate(date('Y-m-d H:i:s', strtotime('-1 days')), function($ticket){
+			$js = json_encode(['type' => 'closeTicket', 'userId' => 0]);
+			$this->addTicketJson($ticket->id, $js);
+		});
 	}
 
 	public function forwardTicketToManagmentWhenReplayAfter24Hours()
