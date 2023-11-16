@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Response extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory;
+    use SoftDeletes;
 
     protected $connection = 'ticket';
     protected $table = 'response';
