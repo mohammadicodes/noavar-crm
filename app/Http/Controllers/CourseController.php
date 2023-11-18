@@ -32,12 +32,18 @@ class CourseController extends Controller
                 $course = $course[0];
                 $course_title = $course->post_title;
 
-                $link_edit = "https://noavarpub.com/wp-admin/post.php?post=$post_id&action=edit#class_details";
+                $link_edit = "<a href=\"https://noavarpub.com/wp-admin/post.php?post=$post_id&action=edit#class_details\">ویرایش</a>";
 
-                $txt = "گزارش خرابی لینک گروه\nعنوان کلاس : $course_title\nلینک خراب : $class_details_eitaaGroupLink_invite_link\nصفحه ویرایش در وردپرس: $link_edit\nکاربر گزارش دهنده : $userID.";
+                $user_login = \DB::select('SELECT user_login from fef_users WHERE ID = ? ',[$userID]);
 
-                $this->TicketFunctions->sendEitaaMessage($txt, '9418951', '', 'false', '', 1, 23);
-                $this->TicketFunctions->sendTelegramMessage($txt, '-1001985242148', '', 'false', '', 1, 23);
+                $user_phone = str_replace('user_phone_','', $user_login[0]->user_login);
+
+                $user_link = '<a href="https://noavarpub.com/alisol_plugins/CRM1/users/view/'.$user_phone.'">['.$userID.']</a>';
+
+                $txt = "گزارش خرابی لینک گروه\nعنوان کلاس : $course_title\nلینک خراب : $class_details_eitaaGroupLink_invite_link\nصفحه ویرایش در وردپرس: $link_edit\nکاربر گزارش دهنده : $user_link.";
+
+                $this->TicketFunctions->sendEitaaMessage($txt, '9418951', 'html', 'false', '', 1, 23);
+                $this->TicketFunctions->sendTelegramMessage($txt, '-1001985242148', 'html', 'true', '', 1, 23);
 
                 return response()->json([
                     'result' => true,
