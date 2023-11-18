@@ -854,6 +854,13 @@ class Database
 		return $ResponseRepository->getLastResponse($tid)->toArray();
 	}
 
+	public function GetLastResponseWithDeleteds($tid)
+	{
+		$ResponseRepository = app(ResponseRepository::class);
+		$lastResponse = $ResponseRepository->getLastResponseWithDeleteds($tid);
+		return $lastResponse[0] ?? null;
+	}
+
 	public function GetResponseTicket($rid)
 	{
 		$ResponseRepository = app(ResponseRepository::class);
@@ -1133,11 +1140,30 @@ class Database
 
 	public function closeTicket($tid)
 	{
-		// $TicketRepository = app(TicketRepository::class);
-		// return $TicketRepository->closeTicket($tid);
-		$js = json_encode(['type' => 'closeTicket', 'userId' => $_SESSION['UID']]);
-		$this->addTicketJson($tid, $js);
+		$this->sendPmCloseTicket($tid);
 		return $this->changeTicketStatus($tid, 'Closed', 0);
+	}
+
+	public function sendPmCloseTicket($tid, $userId = null)
+	{
+		$userId = $userId ?? $_SESSION['UID'];
+		$lastResponseTicket = $this->GetLastResponseWithDeleteds($tid);
+		if(isset($lastResponseTicket)) {
+			if(isJson($lastResponseTicket->answer)) {
+				$js = json_decode(html_entity_decode($lastResponseTicket->answer));
+				if($js->type != 'closeTicket') {
+					$this->addPmCloseTicket($tid, $userId);
+				}
+			} else {
+				$this->addPmCloseTicket($tid, $userId);
+			}
+		}
+	}
+
+	public function addPmCloseTicket($tid, $userId)
+	{
+		$js = json_encode(['type' => 'closeTicket', 'userId' => $userId]);
+		$this->addTicketJson($tid, $js);
 	}
 
 	public function addCommentTicket($tid, $msg, $user_id)
@@ -1183,8 +1209,7 @@ class Database
 	public function close_ticket_after_user_not_response_2_days()
 	{
 		return \App\Handlers\TicketCommandHandler::closeTicketsOlderThanDate(date('Y-m-d H:i:s', strtotime('-1 days')), function($ticket){
-			$js = json_encode(['type' => 'closeTicket', 'userId' => 0]);
-			$this->addTicketJson($ticket->id, $js);
+			$this->sendPmCloseTicket($ticket->id, 0);
 		});
 	}
 

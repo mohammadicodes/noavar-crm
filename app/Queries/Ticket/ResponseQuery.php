@@ -20,6 +20,11 @@ class ResponseQuery
         return Response::where('ticket_id', $tid)->orderBy('id', 'desc')->first();
     }
 
+    public function getLastResponseWithDeleteds($tid)
+    {
+        return \DB::select("SELECT * FROM ti_response r WHERE r.ticket_id = ? ORDER BY r.`id` DESC LIMIT 1;", [$tid]);
+    }
+
     public function deleteResponseTicket($rid)
     {
         return Response::destroy((array) $rid);
