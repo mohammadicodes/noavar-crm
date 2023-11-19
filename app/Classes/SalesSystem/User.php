@@ -3,6 +3,7 @@
 namespace SalesSystem;
 
 use App\Repositories\UserRepository;
+use App\Models\Kosar\Customers as KosarCustomers;
 
 class User
 {
@@ -42,5 +43,30 @@ class User
     public function isUserNoavarAllBranchesManager($user_id = null)
     {
         return $this->_checkUserHasAccessTo($user_id, ['noavar_all_branches_manager']);
+    }
+
+    public function getAllCustomers()
+    {
+        return KosarCustomers::all();
+    }
+
+    public function getCustomer($customerId)
+    {
+        return KosarCustomers::find($customerId);
+    }
+
+    public function getCustomerByCode($customerCode)
+    {
+        return KosarCustomers::where('CustomerCode', $customerCode)->first();
+    }
+
+    public function editCustomer($customerId, $customerCode, $customerName, $priceTip, $takhfif)
+    {
+        $customer = KosarCustomers::find($customerId);
+        $customer->CustomerCode = $customerCode;
+        $customer->CustomerName = $customerName;
+        $customer->PriceTip = $priceTip;
+        $customer->Takhfif = $takhfif;
+        return $customer->save();
     }
 }
