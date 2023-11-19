@@ -149,6 +149,8 @@ class UserController extends Controller
         $dialog->user_id = $userID;
         $dialog->class_id = $request->class_id;
         $dialog->save();
+
+        $this->sendEitaaMessage("user_id: $userID, class_id: $request->class_id", '-1001971359336', '', 'false', '', 1, 23);
         
         return [
             "result" => [
@@ -160,6 +162,24 @@ class UserController extends Controller
             "token" => null,
         ];
     }
+
+    public function sendEitaaMessage($text, $chatID, $parseMode = '', $viewCountForDelete = null, $other_parameters = '', $support_sms_start = null, $support_sms_end = null)
+	{
+		$eitaaSendTextPost = new \Notify\Eitaa\sendTextPost();
+		$eitaaGetParamsAndUrl = $eitaaSendTextPost->getParamsAndUrl($text, $chatID, $parseMode, $viewCountForDelete);
+
+		$json = [
+			"url" => $eitaaGetParamsAndUrl['url'],
+			"params" => $eitaaGetParamsAndUrl['params'],
+			"method" => "POST"
+		];
+
+        $cronJobs = new \Utils\CronJobs();
+
+		$cronJobs->createTaskWithURL('eitaaSend', json_encode($json), 'high', 0, 23);
+
+		return true;
+	}
 
     public function check_dialog($userID, Request $request)
     {

@@ -119,7 +119,7 @@ return [
             'engine'    => null,
         ],
 
-        'terms' => [ // for WordPress database (used by Corcel)
+        'terms' => [
             'driver'    => 'mysql',
             'host'      => env('DB_HOST'),
             'port'      => env('DB_PORT'),
@@ -129,6 +129,20 @@ return [
             'charset'   => env('DB_CHARSET'),
             'collation' => env('DB_COLLATION'),
             'prefix'    => env('DB_PREFIX'),
+            'strict'    => false,
+            'engine'    => null,
+        ],
+
+        'kosar' => [
+            'driver'    => 'mysql',
+            'host'      => env('DB_HOST'),
+            'port'      => env('DB_PORT'),
+            'database'  => env('DB_DATABASE'),
+            'username'  => env('DB_USERNAME'),
+            'password'  => env('DB_PASSWORD'),
+            'charset'   => env('DB_CHARSET'),
+            'collation' => env('DB_COLLATION'),
+            'prefix'    => '0',
             'strict'    => false,
             'engine'    => null,
         ],
