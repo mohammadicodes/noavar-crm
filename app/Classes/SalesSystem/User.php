@@ -70,4 +70,16 @@ class User
         $customer->Takhfif = $takhfif;
         return $customer->save();
     }
+
+    public function addCustomer($customerCode, $customerName, $priceTip, $takhfif)
+    {
+        if ($this->getCustomerByCode($customerCode))
+            return true;
+        $customer = new KosarCustomers();
+        $customer->CustomerCode = $customerCode;
+        $customer->CustomerName = $customerName;
+        $customer->PriceTip = $priceTip;
+        $customer->Takhfif = $takhfif;
+        return $customer->save();
+    }
 }

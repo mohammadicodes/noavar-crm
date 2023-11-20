@@ -82,9 +82,9 @@ class UserRepository
         return $this->UserQuery->getUsersByCapabilities($cap);
     }
 
-    public function registerUserWithPhoneNumber($mobile, $generated_otp_password = '7673')
+    public function registerUserWithPhoneNumber($mobile, $generated_otp_password = '7673', $display_name = null, $fef_capabilities = ["subscriber" => true])
     {
-        return $this->UserQuery->registerUserWithPhoneNumber($mobile, $generated_otp_password);
+        return $this->UserQuery->registerUserWithPhoneNumber($mobile, $generated_otp_password, $display_name, $fef_capabilities);
     }
     
 }
