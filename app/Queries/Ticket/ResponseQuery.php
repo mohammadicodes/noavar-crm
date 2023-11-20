@@ -41,7 +41,7 @@ class ResponseQuery
         AND NOT EXISTS(SELECT ts.id from ti_ticket_state ts WHERE ts.ticket_id = r.ticket_id AND ts.completed_state_id = 3)
         GROUP BY r.ticket_id
         ORDER BY r.`date`;"); 
-    }
+    } 
 
     public function countResponses($department_id, $closed)
     {
