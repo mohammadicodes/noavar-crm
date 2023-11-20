@@ -89,7 +89,7 @@ class UserQuery
         })->get();
     }
 
-    public function registerUserWithPhoneNumber($mobile, $generated_otp_password)
+    public function registerUserWithPhoneNumber($mobile, $generated_otp_password, $display_name = null, $fef_capabilities = ["subscriber" => true])
     {
         $user = User::where('user_login', "user_phone_$mobile")->first();
         if ($user)
@@ -120,14 +120,14 @@ class UserQuery
         $newUser->user_registered = $user_registered;
         $newUser->user_activation_key = '';
         $newUser->user_status = 0;
-        $newUser->display_name = $mobile;
+        $newUser->display_name = $display_name ?? $mobile;
         $newUser->save();
 
         $ID = $newUser->ID;
 
         $userMetaData = [
             ['meta_key' => 'fef_user_level', 'meta_value' => '0'],
-            ['meta_key' => 'fef_capabilities', 'meta_value' => 'a:1:{s:10:"subscriber";b:1;}'],
+            ['meta_key' => 'fef_capabilities', 'meta_value' => serialize($fef_capabilities)],
             ['meta_key' => 'nickname', 'meta_value' => $mobile],
             ['meta_key' => 'first_name', 'meta_value' => $_billing_first_name],
             ['meta_key' => 'billing_first_name', 'meta_value' => $_billing_first_name],
