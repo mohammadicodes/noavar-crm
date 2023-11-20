@@ -4,6 +4,7 @@ namespace App\Models\Kosar;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Scopes\Kosar\Customers as CustomersScope;
 
 class Customers extends Model
 {
@@ -19,4 +20,11 @@ class Customers extends Model
         'PriceTip',
         'Takhfif'
     ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::addGlobalScope(new CustomersScope);
+    }
 }
