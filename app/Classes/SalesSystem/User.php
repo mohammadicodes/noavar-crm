@@ -47,6 +47,7 @@ class User
 
     public function getAllCustomers()
     {
+        //_KosarCustomerCode
         return KosarCustomers::all();
     }
 

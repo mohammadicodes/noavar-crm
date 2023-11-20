@@ -37,7 +37,7 @@ class ResponseQuery
         AND r.`answer` NOT LIKE '{%'
         AND r.`deleted_at` IS NULL
         AND EXISTS(SELECT t.user_id from ti_ticket t WHERE t.user_id = r.from_user_id and t.ticket_status = 'Pending Review' and t.isLateResponse = 0)
-        AND NOT EXISTS(SELECT f.response_id from ti_tickets_forward f WHERE r.id = f.response_id)
+        AND NOT EXISTS(SELECT f.response_id from ti_tickets_forward f WHERE r.ticket_id = f.ticket_id)
         AND NOT EXISTS(SELECT ts.id from ti_ticket_state ts WHERE ts.ticket_id = r.ticket_id AND ts.completed_state_id = 3)
         GROUP BY r.ticket_id
         ORDER BY r.`date`;"); 
