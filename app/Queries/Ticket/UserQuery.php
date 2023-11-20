@@ -92,8 +92,22 @@ class UserQuery
     public function registerUserWithPhoneNumber($mobile, $generated_otp_password, $display_name = null, $fef_capabilities = ["subscriber" => true])
     {
         $user = User::where('user_login', "user_phone_$mobile")->first();
-        if ($user)
-            return $user->ID;
+        $ID = 0;
+        if ($user) {
+            $ID = $user->ID;
+            $metaKeyCapabilities = UserMeta::where("user_id", $ID)->where('meta_key', 'fef_capabilities')->first();
+            if($metaKeyCapabilities) {
+                $serialize = unserialize($metaKeyCapabilities->meta_value);
+                foreach ($fef_capabilities as $fef_capabilitie) {
+                    $serialize[$fef_capabilitie] = true;
+                }
+
+                $metaKeyCapabilities->meta_value = serialize($serialize);
+                $metaKeyCapabilities->save();
+            }
+
+            return $ID;
+        }
 
         $user_registered = date("Y-m-d H:i:s");
         $latest_order_id_with_this_phone = PostMeta::where([['meta_key', '_billing_'], ['meta_value', $mobile]])->first()->post_id ?? null;
