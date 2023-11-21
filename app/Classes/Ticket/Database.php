@@ -1224,7 +1224,7 @@ class Database
 			$user_id = $row->from_user_id;
 
 			$thisTicket = $this->GetTicket($ticket_id);
-			if(isJson($row->answer) || $thisTicket['user_id'] != $user_id) continue;
+			if(isJson($row->answer) || $thisTicket['user_id'] != $user_id || $thisTicket['ticket_status'] != 'Pending Review') continue;
 
 			$department = $this->GetStateTitle($row->to_state);
 
