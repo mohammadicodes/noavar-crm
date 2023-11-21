@@ -86,7 +86,8 @@ class User
 
     public function getCustomersByName($name)
     {
-        $customers = KosarCustomers::where('CustomerName', 'LIKE', "%$name%")->take(5)->get();
+        $nameArabic = str_replace(['ی', 'ک'], ['ي', 'ك'], $name);
+        $customers = KosarCustomers::where('CustomerName', 'LIKE', "%$name%")->orWhere('CustomerName', 'LIKE', "%$nameArabic%")->take(5)->get();
         foreach ($customers as &$customer) {
             $customer->CustomerMobile = '';
             $usermeta = UserMeta::where([
