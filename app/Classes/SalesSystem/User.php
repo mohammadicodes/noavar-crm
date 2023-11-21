@@ -5,6 +5,8 @@ namespace SalesSystem;
 use App\Repositories\UserRepository;
 use App\Models\Kosar\Customers as KosarCustomers;
 use App\UserMeta;
+use App\User as UserWordpress;
+use Illuminate\Support\Str;
 
 class User
 {
@@ -80,6 +82,28 @@ class User
             return $customer->CustomerName;
 
         return null;
+    }
+
+    public function getCustomersByName($name)
+    {
+        $customers = KosarCustomers::where('CustomerName', 'LIKE', "%$name%")->take(5)->get();
+        foreach ($customers as &$customer) {
+            $customer->CustomerMobile = '';
+            $usermeta = UserMeta::where([
+                ['meta_key', '=', '_KosarCustomerCode'],
+                ['meta_value', '=', $customer->CustomerCode]
+            ])->first();
+
+            if($usermeta) {
+                $user_id = $usermeta->user_id;
+                $user = UserWordpress::where('ID', $user_id)->first();
+                if($user) {
+                    $customer->CustomerMobile = (string) Str::of($user->user_login)->substr(11);
+                }
+            }
+        }
+
+        return $customers;
     }
 
     public function editCustomer($customerId, $customerCode, $customerName, $priceTip, $takhfif)
