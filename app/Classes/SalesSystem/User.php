@@ -61,7 +61,7 @@ class User
             ['meta_key', '=', '_KosarCustomerCode']
         ])->first();
 
-        return $usermeta ? $usermeta->meta_value : 0;
+        return $usermeta ? $this->hasCustomerByCode($usermeta->meta_value) ? $usermeta->meta_value : 0 : 0;
     }
 
     public function getCustomer($customerId)
@@ -94,16 +94,21 @@ class User
                 ['meta_value', '=', $customer->CustomerCode]
             ])->first();
 
-            if($usermeta) {
+            if ($usermeta) {
                 $user_id = $usermeta->user_id;
                 $user = UserWordpress::where('ID', $user_id)->first();
-                if($user) {
+                if ($user) {
                     $customer->CustomerMobile = (string) Str::of($user->user_login)->substr(11);
                 }
             }
         }
 
         return $customers;
+    }
+
+    public function hasCustomerByCode($customerCode)
+    {
+        return KosarCustomers::where('CustomerCode', $customerCode)->exists();
     }
 
     public function editCustomer($customerId, $customerCode, $customerName, $priceTip, $takhfif)
