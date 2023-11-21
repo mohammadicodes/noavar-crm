@@ -4,6 +4,7 @@ namespace SalesSystem;
 
 use App\Repositories\UserRepository;
 use App\Models\Kosar\Customers as KosarCustomers;
+use App\UserMeta;
 
 class User
 {
@@ -51,6 +52,16 @@ class User
         return KosarCustomers::all();
     }
 
+    public function getMyCustomerCode()
+    {
+        $usermeta = UserMeta::where([
+            ['user_id', '=', $_SESSION['UID']],
+            ['meta_key', '=', '_KosarCustomerCode']
+        ])->first();
+
+        return $usermeta ? $usermeta->meta_value : 0;
+    }
+
     public function getCustomer($customerId)
     {
         return KosarCustomers::find($customerId);
@@ -59,6 +70,16 @@ class User
     public function getCustomerByCode($customerCode)
     {
         return KosarCustomers::where('CustomerCode', $customerCode)->first();
+    }
+
+    public function getCustomerNameByCode($customerCode)
+    {
+        $customer = $this->getCustomerByCode($customerCode);
+
+        if ($customer)
+            return $customer->CustomerName;
+
+        return null;
     }
 
     public function editCustomer($customerId, $customerCode, $customerName, $priceTip, $takhfif)
