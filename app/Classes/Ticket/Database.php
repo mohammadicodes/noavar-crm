@@ -1222,6 +1222,10 @@ class Database
 			$response_id = $row->id;
 			$ticket_id = $row->ticket_id;
 			$user_id = $row->from_user_id;
+
+			$thisTicket = $this->GetTicket($ticket_id);
+			if(isJson($row->answer) || $thisTicket['user_id'] != $user_id) continue;
+
 			$department = $this->GetStateTitle($row->to_state);
 
 			$ForwardCreateCommand = new \App\Commands\Ticket\ForwardCreateCommand();
