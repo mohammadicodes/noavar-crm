@@ -4,6 +4,21 @@ namespace SalesSystem;
 
 class Products
 {
+    public function refactorData()
+    {
+        \DB::statement("UPDATE `0mojudi_noavar_parsia_kowsar`
+        SET `Writer` = REPLACE(`Writer`, 'ك', 'ک'),
+        `GoodName` = REPLACE(`GoodName`, 'ك', 'ک'),
+        `nasher` = REPLACE(`nasher`, 'ك', 'ک'),
+        `BookBinding` = REPLACE(`BookBinding`, 'ك', 'ک'),
+        `GroupsWhitoutCode` = REPLACE(`GroupsWhitoutCode`, 'ك', 'ک');");
+
+        \DB::statement("UPDATE `0mojudi_noavar_parsia_kowsar` SET `Writer` = REPLACE(`Writer`, 'ي', 'ی'), 
+        `GoodName` = REPLACE(`GoodName`, 'ي', 'ی'), 
+        `nasher` = REPLACE(`nasher`, 'ي', 'ی'),
+        `BookBinding` = REPLACE(`BookBinding`, 'ي', 'ی'),
+        `GroupsWhitoutCode` = REPLACE(`GroupsWhitoutCode`, 'ي', 'ی');");
+    }
     public $postPerPage = 10;
     public function getProductsByLimitOffset($page = 1, $q = null)
     {
