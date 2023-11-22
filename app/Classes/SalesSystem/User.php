@@ -17,6 +17,12 @@ class User
         $this->UserRepository = $userRepository;
     }
 
+    public function refactorData()
+    {
+        \DB::statement("UPDATE `0kosar_customers` set `CustomerName` = REPLACE(`CustomerName`, 'ك', 'ک');");
+        \DB::statement("UPDATE `0kosar_customers` set `CustomerName` = REPLACE(`CustomerName`, 'ي', 'ی');");
+    }
+
     private function _checkUserHasAccessTo($user_id, array $rolls)
     {
         if (!isset($user_id))
