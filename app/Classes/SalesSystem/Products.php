@@ -2,8 +2,14 @@
 
 namespace SalesSystem;
 
+use App\Models\Kosar\MojudiNoavarParsia;
+use App\Models\SalesSystem\Invoices;
+use App\Models\SalesSystem\Basket;
+
 class Products
 {
+    public $postPerPage = 10;
+
     public function refactorData()
     {
         \DB::statement("UPDATE `0mojudi_noavar_parsia_kowsar`
@@ -19,7 +25,12 @@ class Products
         `BookBinding` = REPLACE(`BookBinding`, 'ي', 'ی'),
         `GroupsWhitoutCode` = REPLACE(`GroupsWhitoutCode`, 'ي', 'ی');");
     }
-    public $postPerPage = 10;
+
+    public function getProductById($id)
+    {
+        return MojudiNoavarParsia::find($id);
+    }
+
     public function getProductsByLimitOffset($page = 1, $q = null)
     {
         $qArabic = str_replace(['ی', 'ک'], ['ي', 'ك'], $q);
@@ -56,5 +67,20 @@ class Products
         );");
 
         return $posts[0]->c;
+    }
+
+    public function getOrdersByUserId($userId)
+    {
+        return Invoices::with('customer')->where('user_id', $userId)->orderBy('id', 'desc')->get();
+    }
+
+    public function getInvoice($id)
+    {
+        return Invoices::with('customer', 'user')->where('id', $id)->first();
+    }
+    
+    public function getBasketByInvoiceId($InvoiceId)
+    {
+        return Basket::where('invoice_id', $InvoiceId)->get();
     }
 }
