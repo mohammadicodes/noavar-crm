@@ -851,7 +851,7 @@ class Database
 	public function GetLastResponse($tid)
 	{
 		$ResponseRepository = app(ResponseRepository::class);
-		return $ResponseRepository->getLastResponse($tid)->toArray();
+		return $ResponseRepository->getLastResponse($tid)->toArray() ?? null;
 	}
 
 	public function GetLastResponseWithDeleteds($tid)

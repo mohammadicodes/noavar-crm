@@ -74,11 +74,16 @@ class Products
         return Invoices::with('customer')->where('user_id', $userId)->orderBy('id', 'desc')->get();
     }
 
+    public function getAllOrders()
+    {
+        return Invoices::with('customer')->orderBy('id', 'desc')->get();
+    }
+
     public function getInvoice($id)
     {
         return Invoices::with('customer', 'user')->where('id', $id)->first();
     }
-    
+
     public function getBasketByInvoiceId($InvoiceId)
     {
         return Basket::where('invoice_id', $InvoiceId)->get();
