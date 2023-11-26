@@ -76,7 +76,12 @@ class User
 
     public function getCustomerByCode($customerCode)
     {
-        return KosarCustomers::where('CustomerCode', $customerCode)->first();
+        $customer = KosarCustomers::where('CustomerCode', $customerCode)->first();
+        if (!$customer)
+            return null;
+
+        $customer->CustomerMobile = $this->_getCustomerMobile($customer);
+        return $customer;
     }
 
     public function getCustomerNameByCode($customerCode)
@@ -89,24 +94,30 @@ class User
         return null;
     }
 
+    private function _getCustomerMobile($customer)
+    {
+        $usermeta = UserMeta::where([
+            ['meta_key', '=', '_KosarCustomerCode'],
+            ['meta_value', '=', $customer->CustomerCode]
+        ])->first();
+
+        if ($usermeta) {
+            $user_id = $usermeta->user_id;
+            $user = UserWordpress::where('ID', $user_id)->first();
+            if ($user) {
+                return (string) Str::of($user->user_login)->substr(11);
+            }
+        }
+
+        return '';
+    }
+
     public function getCustomersByName($name)
     {
         $nameArabic = str_replace(['ی', 'ک'], ['ي', 'ك'], $name);
         $customers = KosarCustomers::where('CustomerName', 'LIKE', "%$name%")->orWhere('CustomerName', 'LIKE', "%$nameArabic%")->take(5)->get();
         foreach ($customers as &$customer) {
-            $customer->CustomerMobile = '';
-            $usermeta = UserMeta::where([
-                ['meta_key', '=', '_KosarCustomerCode'],
-                ['meta_value', '=', $customer->CustomerCode]
-            ])->first();
-
-            if ($usermeta) {
-                $user_id = $usermeta->user_id;
-                $user = UserWordpress::where('ID', $user_id)->first();
-                if ($user) {
-                    $customer->CustomerMobile = (string) Str::of($user->user_login)->substr(11);
-                }
-            }
+            $customer->CustomerMobile = $this->_getCustomerMobile($customer);
         }
 
         return $customers;
