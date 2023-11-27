@@ -84,8 +84,31 @@ class Products
         return Invoices::with('customer', 'user')->where('id', $id)->first();
     }
 
-    public function getBasketByInvoiceId($InvoiceId)
+    public function getBasketByInvoiceId($InvoiceId, $with = ['customer', 'user', 'mojudi_noavar_parsia'])
     {
+        if($with) {
+            return Basket::with($with)->where('invoice_id', $InvoiceId)->get();    
+        }
         return Basket::where('invoice_id', $InvoiceId)->get();
+    }
+
+    public function getOrderStatusText($order_status){
+        $order_status_txt = [
+            "Registered" => 'ثبت شده',
+            "Reviewed" => 'بررسی شده',
+            "Sended" => 'ارسال شده',
+        ];
+        
+        return $order_status_txt[$order_status] ?? $order_status_txt['Registered'];
+    }
+
+    public function getOrderStatusLable($order_status){
+        $order_status_txt = [
+            "Registered" => '<span class="badge text-bg-primary">'.$this->getOrderStatusText($order_status).'</span>',
+            "Reviewed" => '<span class="badge text-bg-warning">'.$this->getOrderStatusText($order_status).'</span>',
+            "Sended" => '<span class="badge text-bg-success">'.$this->getOrderStatusText($order_status).'</span>',
+        ];
+        
+        return $order_status_txt[$order_status] ?? $order_status_txt['Registered'];
     }
 }

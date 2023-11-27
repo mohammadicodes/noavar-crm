@@ -16,9 +16,12 @@ class Invoices extends Model
     protected $primaryKey = 'id';
     protected $fillable = [
         'id',
+        'order_code',
         'user_id',
         'customer_code',
         'amount',
+        'export_xml',
+        'order_status',
         'created_at',
         'updated_at',
     ];
