@@ -5,6 +5,10 @@ namespace App\Models\SalesSystem;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+use App\Models\Kosar\Customers;
+use App\Models\Ticket\User;
+use App\Models\Kosar\MojudiNoavarParsia;
+
 class Basket extends Model
 {
     use HasFactory;
@@ -23,4 +27,19 @@ class Basket extends Model
         'created_at',
         'updated_at',
     ];
+
+    public function customer()
+    {
+        return $this->hasOne(Customers::class, 'CustomerCode', 'customer_code');
+    }
+
+    public function user()
+    {
+        return $this->hasOne(User::class, 'ID', 'user_id');
+    }
+
+    public function mojudi_noavar_parsia()
+    {
+        return $this->hasOne(MojudiNoavarParsia::class, 'id', 'item_id');
+    }
 }
