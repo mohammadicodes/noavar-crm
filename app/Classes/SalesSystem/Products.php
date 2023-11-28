@@ -31,7 +31,7 @@ class Products
         return MojudiNoavarParsia::find($id);
     }
 
-    public function getProductsByLimitOffset($page = 1, $q = null)
+    public function getProductsByLimitOffset($customerCode, $page = 1, $q = null, $checked_not_purchased = false)
     {
         $qArabic = str_replace(['ی', 'ک'], ['ي', 'ك'], $q);
         $OFFSET = $page <= 1 ? 0 : $page * $this->postPerPage;
@@ -49,7 +49,16 @@ class Products
             $bindings[9] = "%$qArabic%";
         }
 
+        if($checked_not_purchased){
+            $query .= " AND NOT EXISTS(
+                SELECT sb.item_id FROM `salessystem__basket` sb 
+                WHERE t.id = sb.item_id and sb.customer_code = ?
+            )";
+            $bindings[] = $customerCode;
+        }
+
         $query .= " ORDER by `id` DESC LIMIT ? OFFSET ?";
+
         $bindings[] = $this->postPerPage;
         $bindings[] = $OFFSET;
 
