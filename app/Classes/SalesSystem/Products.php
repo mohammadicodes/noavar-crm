@@ -28,7 +28,7 @@ class Products
 
     public function getProductById($id)
     {
-        return MojudiNoavarParsia::find($id);
+        return MojudiNoavarParsia::where('GoodCode', $id)->first();   
     }
 
     public function getProductsByLimitOffset($customerCode, $page = 1, $q = null, $checked_not_purchased = false)
@@ -39,7 +39,8 @@ class Products
         $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1";
         $bindings = [];
 
-        if ($q != null) {
+
+        if ($q) {
             $query .= " AND (`PrivateCodeForSort` LIKE ? OR `Barcode` LIKE ? OR `GoodName` LIKE ? OR `BookBinding` LIKE ? OR `nasher` LIKE ? OR `PrivateCodeForSort` LIKE ? OR `Barcode` LIKE ? OR `GoodName` LIKE ? OR `BookBinding` LIKE ? OR `nasher` LIKE ?)";
             $bindings = array_fill(0, 5, "%$q%");
             $bindings[5] = "%$qArabic%";
