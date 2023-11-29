@@ -4,7 +4,7 @@ namespace App\Models\Kosar;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Scopes\Kosar\Customers as CustomersScope;
+use App\Scopes\Kosar\Products as ProductsScope;
 
 class MojudiNoavarParsia extends Model
 {
@@ -54,4 +54,11 @@ class MojudiNoavarParsia extends Model
         'SellPrice5Str',
         'SellPrice6Str',
     ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::addGlobalScope(new ProductsScope);
+    }
 }
