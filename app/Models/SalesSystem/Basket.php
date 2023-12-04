@@ -40,6 +40,6 @@ class Basket extends Model
 
     public function mojudi_noavar_parsia()
     {
-        return $this->hasOne(MojudiNoavarParsia::class, 'id', 'item_id');
+        return $this->hasOne(MojudiNoavarParsia::class, 'GoodCode', 'item_id');
     }
 }

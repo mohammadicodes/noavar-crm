@@ -5,6 +5,7 @@ namespace SalesSystem;
 use App\Models\Kosar\MojudiNoavarParsia;
 use App\Models\SalesSystem\Invoices;
 use App\Models\SalesSystem\Basket;
+use App\Models\SalesSystem\BookMeta;
 
 class Products
 {
@@ -120,5 +121,54 @@ class Products
         ];
         
         return $order_status_txt[$order_status] ?? $order_status_txt['Registered'];
+    }
+
+    public function isBookMeta($id, $key) {
+        return BookMeta::where('item_id', $id)->where('meta_key', $key)->has();
+    }
+
+    public function getBookMeta($id, $key) {
+        return BookMeta::where('item_id', $id)->where('meta_key', $key)->first();
+    }
+
+    public function getAllBookMeta($id) {
+        return BookMeta::where('item_id', $id)->pluck('meta_value', 'meta_key');
+    }
+
+    public function toggleBookMeta($id, $key, $val) {
+        $bookMeta = BookMeta::where('item_id', $id)->where('meta_key', $key)->first();
+        if($bookMeta){
+            $bookMeta->delete();
+            return false;
+        }
+
+        $bookMeta = new BookMeta();
+        $bookMeta->item_id = $id;
+        $bookMeta->meta_key = $key;
+        $bookMeta->meta_value = $val;
+        $bookMeta->save();
+
+        return true;
+    }
+
+    public function getProductsInBookMeta($key, $limit = 10) {
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
+        AND GoodCode IN(select item_id from`salessystem__book_meta` WHERE `meta_key` = ?) ORDER by `id` DESC LIMIT ?";
+        
+        $bindings = [$key, $limit];
+
+        $result = \DB::select($query, $bindings);
+
+        return $result;
+    }
+
+    public function getTopProductsFrequentPurchases($limit = 10) {
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
+        AND GoodCode IN(select item_id from`salessystem__basket` ORDER BY `count` DESC) LIMIT ?";
+        $bindings = [$limit];
+
+        $result = \DB::select($query, $bindings);
+
+        return $result;
     }
 }
