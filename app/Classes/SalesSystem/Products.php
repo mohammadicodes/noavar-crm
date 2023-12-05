@@ -172,7 +172,9 @@ class Products {
 
     public function getTopProductsNew($limit = 50) {
         $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
-        AND nasher IN('پارسیا','نوآور') ORDER BY `id` DESC LIMIT ?";
+        AND nasher IN('پارسیا','نوآور') 
+        AND NOT EXISTS (SELECT 1 FROM `0mojudi_noavar_parsia_kowsar` tt WHERE tt.PrivateCodeForSort LIKE CONCAT(t.PrivateCodeForSort, '/%'))
+        ORDER BY `id` DESC LIMIT ?";
         $bindings = [$limit];
 
         return \DB::select($query, $bindings);
