@@ -171,9 +171,10 @@ class Products {
     }
 
     public function getTopProductsNew($limit = 50) {
-        $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
-        AND nasher IN('پارسیا','نوآور') 
-        AND NOT EXISTS (SELECT 1 FROM `0mojudi_noavar_parsia_kowsar` tt WHERE tt.PrivateCodeForSort LIKE CONCAT(t.PrivateCodeForSort, '/%'))
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE t.`sendtosite` = 'بله' AND t.`StackRef` = 1 
+        AND t.nasher IN('پارسیا','نوآور') 
+        AND t.PrivateCodeForSort NOT LIKE '%/%' 
+        AND NOT EXISTS(SELECT 0 FROM `0mojudi_noavar_parsia_kowsar` tt WHERE tt.PrivateCodeForSort LIKE CONCAT(t.PrivateCodeForSort, '%/%'))
         ORDER BY `id` DESC LIMIT ?";
         $bindings = [$limit];
 
