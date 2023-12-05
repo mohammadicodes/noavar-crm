@@ -7,12 +7,10 @@ use App\Models\SalesSystem\Invoices;
 use App\Models\SalesSystem\Basket;
 use App\Models\SalesSystem\BookMeta;
 
-class Products
-{
+class Products {
     public $postPerPage = 10;
 
-    public function refactorData()
-    {
+    public function refactorData() {
         \DB::statement("UPDATE `0mojudi_noavar_parsia_kowsar`
         SET `Writer` = REPLACE(`Writer`, 'ك', 'ک'),
         `GoodName` = REPLACE(`GoodName`, 'ك', 'ک'),
@@ -27,13 +25,11 @@ class Products
         `GroupsWhitoutCode` = REPLACE(`GroupsWhitoutCode`, 'ي', 'ی');");
     }
 
-    public function getProductById($id)
-    {
-        return MojudiNoavarParsia::where('GoodCode', $id)->first();   
+    public function getProductById($id) {
+        return MojudiNoavarParsia::where('GoodCode', $id)->first();
     }
 
-    public function getProductsByLimitOffset($customerCode, $page = 1, $q = null, $checked_not_purchased = false)
-    {
+    public function getProductsByLimitOffset($customerCode, $page = 1, $q = null, $checked_not_purchased = false) {
         $qArabic = str_replace(['ی', 'ک'], ['ي', 'ك'], $q);
         $OFFSET = $page <= 1 ? 0 : $page * $this->postPerPage;
 
@@ -41,7 +37,7 @@ class Products
         $bindings = [];
 
 
-        if ($q) {
+        if($q) {
             $query .= " AND (`PrivateCodeForSort` LIKE ? OR `Barcode` LIKE ? OR `GoodName` LIKE ? OR `BookBinding` LIKE ? OR `nasher` LIKE ? OR `PrivateCodeForSort` LIKE ? OR `Barcode` LIKE ? OR `GoodName` LIKE ? OR `BookBinding` LIKE ? OR `nasher` LIKE ?)";
             $bindings = array_fill(0, 5, "%$q%");
             $bindings[5] = "%$qArabic%";
@@ -51,7 +47,7 @@ class Products
             $bindings[9] = "%$qArabic%";
         }
 
-        if($checked_not_purchased){
+        if($checked_not_purchased) {
             $query .= " AND NOT EXISTS(
                 SELECT sb.item_id FROM `salessystem__basket` sb 
                 WHERE t.id = sb.item_id and sb.customer_code = ?
@@ -69,8 +65,7 @@ class Products
         return $result;
     }
 
-    public function getCountProductsByLimitOffset()
-    {
+    public function getCountProductsByLimitOffset() {
         $posts = \DB::select("SELECT COUNT(t.ID) as c FROM `fef_posts` t 
         WHERE EXISTS(
             SELECT tt.term_taxonomy_id FROM `fef_term_relationships` tt 
@@ -80,46 +75,42 @@ class Products
         return $posts[0]->c;
     }
 
-    public function getOrdersByUserId($userId)
-    {
+    public function getOrdersByUserId($userId) {
         return Invoices::with('customer')->where('user_id', $userId)->orderBy('id', 'desc')->get();
     }
 
-    public function getAllOrders()
-    {
+    public function getAllOrders() {
         return Invoices::with('customer')->orderBy('id', 'desc')->get();
     }
 
-    public function getInvoice($id)
-    {
+    public function getInvoice($id) {
         return Invoices::with('customer', 'user')->where('id', $id)->first();
     }
 
-    public function getBasketByInvoiceId($InvoiceId, $with = ['customer', 'user', 'mojudi_noavar_parsia'])
-    {
+    public function getBasketByInvoiceId($InvoiceId, $with = ['customer', 'user', 'mojudi_noavar_parsia']) {
         if($with) {
-            return Basket::with($with)->where('invoice_id', $InvoiceId)->get();    
+            return Basket::with($with)->where('invoice_id', $InvoiceId)->get();
         }
         return Basket::where('invoice_id', $InvoiceId)->get();
     }
 
-    public function getOrderStatusText($order_status){
+    public function getOrderStatusText($order_status) {
         $order_status_txt = [
             "Registered" => 'ثبت شده',
             "Reviewed" => 'بررسی شده',
             "Sended" => 'ارسال شده',
         ];
-        
+
         return $order_status_txt[$order_status] ?? $order_status_txt['Registered'];
     }
 
-    public function getOrderStatusLable($order_status){
+    public function getOrderStatusLable($order_status) {
         $order_status_txt = [
             "Registered" => '<span class="badge text-bg-primary">'.$this->getOrderStatusText($order_status).'</span>',
             "Reviewed" => '<span class="badge text-bg-warning">'.$this->getOrderStatusText($order_status).'</span>',
             "Sended" => '<span class="badge text-bg-success">'.$this->getOrderStatusText($order_status).'</span>',
         ];
-        
+
         return $order_status_txt[$order_status] ?? $order_status_txt['Registered'];
     }
 
@@ -137,7 +128,7 @@ class Products
 
     public function toggleBookMeta($id, $key, $val) {
         $bookMeta = BookMeta::where('item_id', $id)->where('meta_key', $key)->first();
-        if($bookMeta){
+        if($bookMeta) {
             $bookMeta->delete();
             return false;
         }
@@ -151,10 +142,10 @@ class Products
         return true;
     }
 
-    public function getProductsInBookMeta($key, $limit = 10) {
+    public function getProductsInBookMeta($key, $limit = 50) {
         $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
         AND GoodCode IN(select item_id from`salessystem__book_meta` WHERE `meta_key` = ? ORDER by `id` DESC) LIMIT ?";
-        
+
         $bindings = [$key, $limit];
 
         $result = \DB::select($query, $bindings);
@@ -162,13 +153,28 @@ class Products
         return $result;
     }
 
-    public function getTopProductsFrequentPurchases($limit = 10) {
+    public function getTopProductsFrequentPurchases($customerCode, $limit = 50) {
         $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
-        AND GoodCode IN(select item_id from`salessystem__basket` ORDER BY `count` DESC) LIMIT ?";
-        $bindings = [$limit];
+        AND GoodCode IN(select item_id from`salessystem__basket` WHERE `customer_code` = ? ORDER BY `count` DESC) LIMIT ?";
+        $bindings = [$customerCode, $limit];
 
         $result = \DB::select($query, $bindings);
+        if(!$result) {
+            $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
+        AND GoodCode IN(select item_id from`salessystem__basket` ORDER BY `count` DESC) LIMIT ?";
+            $bindings = [$limit];
+
+            $result = \DB::select($query, $bindings);
+        }
 
         return $result;
+    }
+
+    public function getTopProductsNew($limit = 50) {
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
+        AND nasher IN('پارسیا','نوآور') LIMIT ?";
+        $bindings = [$limit];
+
+        return \DB::select($query, $bindings);
     }
 }
