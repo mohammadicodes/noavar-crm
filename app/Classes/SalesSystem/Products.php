@@ -153,7 +153,7 @@ class Products
 
     public function getProductsInBookMeta($key, $limit = 10) {
         $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
-        AND GoodCode IN(select item_id from`salessystem__book_meta` WHERE `meta_key` = ?) ORDER by `id` DESC LIMIT ?";
+        AND GoodCode IN(select item_id from`salessystem__book_meta` WHERE `meta_key` = ? ORDER by `id` DESC) LIMIT ?";
         
         $bindings = [$key, $limit];
 
