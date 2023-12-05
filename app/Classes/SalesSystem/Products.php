@@ -180,4 +180,26 @@ class Products {
 
         return \DB::select($query, $bindings);
     }
+
+    public function getTopProductsBookUpdated($limit = 50) {
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE t.`sendtosite` = 'بله' AND t.`StackRef` = 1 
+        AND t.PrivateCodeForSort IN(SELECT MAX(PrivateCodeForSort) AS LatestCode FROM 0mojudi_noavar_parsia_kowsar WHERE PrivateCodeForSort LIKE '%/%' GROUP BY SUBSTRING_INDEX(PrivateCodeForSort, '/', 1))
+        ORDER BY `id` DESC LIMIT ?";
+        $bindings = [$limit];
+
+        return \DB::select($query, $bindings);
+    }
+
+    public function getTopProductsNotPurchased($customerCode, $limit = 50) {
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE t.`sendtosite` = 'بله' AND t.`StackRef` = 1 
+        AND NOT EXISTS(SELECT sb.item_id FROM `salessystem__basket` sb WHERE t.id = sb.item_id and sb.customer_code = ?)
+        ORDER BY `id` DESC LIMIT ?";
+        $bindings = [$customerCode, $limit];
+
+        return \DB::select($query, $bindings);
+    }
+
+    
+
+    
 }
