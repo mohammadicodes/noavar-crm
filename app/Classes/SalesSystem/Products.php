@@ -199,7 +199,14 @@ class Products {
         return \DB::select($query, $bindings);
     }
 
-    
+    public function getMojodiOfProductInSite($Main_Code) {
+        $result = \DB::select("SELECT t.meta_value as `mojudi` FROM `fef_postmeta`  t WHERE EXISTS(
+                SELECT tt.post_id FROM `fef_postmeta` tt where tt.meta_key = '_sku' and tt.meta_value = ? and tt.post_id = t.post_id limit 1 
+            ) 
+            and t.meta_key = '_stock' limit 1;", [$Main_Code]);
+
+        return $result ? $result[0]->mojudi : 0;
+    }
 
     
 }
