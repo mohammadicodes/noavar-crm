@@ -101,6 +101,10 @@ class UserRepository
         return 1; //(boolean) $this->User->user_status;
     }
 
+    public function getUserTitle(){
+        return $this->getUserFirstName() . ' ' . $this->getUserLastName();
+    }
+
     public function getFirstTypeIDInUserMeta()
     {
         return $this->UserMeta->where('meta_key', 'type_id')->first()->meta_value ?? 2;
