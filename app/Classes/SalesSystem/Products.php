@@ -87,6 +87,15 @@ class Products {
         return Invoices::with('customer', 'user')->where('id', $id)->first();
     }
 
+    public function removeInvoice($id) {
+        $invoice = Invoices::with('customer', 'user')->where('id', $id)->first();
+        if($invoice)
+            if($invoice->export_xml == 0)
+                return $invoice->delete();
+
+        return false;
+    }
+
     public function getBasketByInvoiceId($InvoiceId, $with = ['customer', 'user', 'mojudi_noavar_parsia']) {
         if($with) {
             return Basket::with($with)->where('invoice_id', $InvoiceId)->get();
@@ -208,5 +217,5 @@ class Products {
         return $result ? $result[0]->mojudi : 0;
     }
 
-    
+
 }
