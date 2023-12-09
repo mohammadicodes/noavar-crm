@@ -34,6 +34,7 @@ class ResponseQuery
     {
         return \DB::select("SELECT * FROM ti_response r
         WHERE r.`date` BETWEEN DATE_SUB(NOW(), INTERVAL 48 HOUR) AND DATE_SUB(NOW(), INTERVAL 24 HOUR) 
+        AND r.`answer` NOT LIKE '{%'
         AND r.`deleted_at` IS NULL
         AND EXISTS(SELECT t.user_id from ti_ticket t WHERE t.ticket_status = 'Pending Review' and t.isLateResponse = 0)
         AND NOT EXISTS(SELECT f.response_id from ti_tickets_forward f WHERE r.ticket_id = f.ticket_id)
