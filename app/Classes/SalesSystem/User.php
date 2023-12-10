@@ -89,7 +89,8 @@ class User {
         $customer = $this->getCustomerByCode($customerCode);
 
         if($customer)
-            return $customer->CustomerName;
+            if($customer->CustomerName != '')
+                return $customer->CustomerName;
 
         return null;
     }

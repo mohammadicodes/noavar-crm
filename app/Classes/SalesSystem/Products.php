@@ -217,5 +217,11 @@ class Products {
         return $result ? $result[0]->mojudi : 0;
     }
 
+    public function getProductsByIds($ids) {
+        $ids = (array)$ids;
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 AND `GoodCode` IN(".join(',', $ids).")";
+
+        return \DB::select($query);
+    }
 
 }
