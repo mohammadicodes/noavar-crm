@@ -76,7 +76,7 @@ class User
 
     public function getCustomerByCode($customerCode)
     {
-        $customer = KosarCustomers::where('CustomerCode', $customerCode)->first();
+        $customer = \DB::table('0kosar_customers')->where('CustomerCode', $customerCode)->first();
         if (!$customer)
             return null;
 
