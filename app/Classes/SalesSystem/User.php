@@ -80,7 +80,7 @@ class User
         if (!$customer)
             return null;
 
-        $customer->CustomerMobile = $this->_getCustomerMobile($customer);
+        $customer->CustomerMobile = $this->getCustomerMobile($customer);
         return $customer;
     }
 
@@ -94,7 +94,7 @@ class User
         return null;
     }
 
-    private function _getCustomerMobile($customer)
+    public function getCustomerMobile($customer)
     {
         $usermeta = UserMeta::where([
             ['meta_key', '=', '_KosarCustomerCode'],
@@ -117,7 +117,7 @@ class User
         $nameArabic = str_replace(['ی', 'ک'], ['ي', 'ك'], $name);
         $customers = KosarCustomers::where('CustomerName', 'LIKE', "%$name%")->orWhere('CustomerName', 'LIKE', "%$nameArabic%")->take(5)->get();
         foreach ($customers as &$customer) {
-            $customer->CustomerMobile = $this->_getCustomerMobile($customer);
+            $customer->CustomerMobile = $this->getCustomerMobile($customer);
         }
 
         return $customers;
