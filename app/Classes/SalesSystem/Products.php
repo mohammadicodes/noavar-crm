@@ -6,6 +6,8 @@ use App\Models\Kosar\MojudiNoavarParsia;
 use App\Models\SalesSystem\Invoices;
 use App\Models\SalesSystem\Basket;
 use App\Models\SalesSystem\BookMeta;
+use App\Models\Kosar\Factor;
+
 use Carbon\Carbon;
 
 class Products {
@@ -251,10 +253,8 @@ class Products {
             $averageTimeIntervals[] = $timeInterval;
         }
 
-        // محاسبه میانگین فاصله زمانی
         $averageTimeIntervalInMinutes = count($averageTimeIntervals) > 0 ? array_sum($averageTimeIntervals) / count($averageTimeIntervals) : 0;
 
-        // نمایش میانگین زمان به واحد ساعت و دقیقه
         $averageTimeIntervalFormatted = Carbon::now()->addMinutes($averageTimeIntervalInMinutes)->diffForHumans([
             'parts' => 2,
             'short' => true,
