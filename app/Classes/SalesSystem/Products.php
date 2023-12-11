@@ -6,6 +6,7 @@ use App\Models\Kosar\MojudiNoavarParsia;
 use App\Models\SalesSystem\Invoices;
 use App\Models\SalesSystem\Basket;
 use App\Models\SalesSystem\BookMeta;
+use Carbon\Carbon;
 
 class Products {
     public $postPerPage = 10;
@@ -222,6 +223,45 @@ class Products {
         $query = "SELECT * FROM `0mojudi_noavar_parsia_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 AND `GoodCode` IN(".join(',', $ids).")";
 
         return \DB::select($query);
+    }
+
+    public function getNumberOfOrdersByCustomerCode($customerCode) {
+        return Invoices::where('customer_code', $customerCode)->count();
+    }
+
+    public function getTotalSumAmountOrdersByCustomerCode($customerCode) {
+        return Invoices::where('customer_code', $customerCode)->sum('amount');
+    }
+
+    public function getLastOrderDateByCustomerCode($customerCode) {
+        return Invoices::where('customer_code', $customerCode)->max('created_at');
+    }
+
+    public function getAverageTimeIntervalOfOrdersByCustomerCode($customerCode) {
+        $orders = Invoices::where('customer_code', $customerCode)->get(['created_at']);
+
+        $averageTimeIntervals = [];
+        $count = count($orders);
+
+        for($i = 0; $i < $count - 1; $i++) {
+            $currentRecord = $orders[$i];
+            $nextRecord = $orders[$i + 1];
+
+            $timeInterval = $nextRecord->created_at->diffInMinutes($currentRecord->created_at);
+            $averageTimeIntervals[] = $timeInterval;
+        }
+
+        // محاسبه میانگین فاصله زمانی
+        $averageTimeIntervalInMinutes = count($averageTimeIntervals) > 0 ? array_sum($averageTimeIntervals) / count($averageTimeIntervals) : 0;
+
+        // نمایش میانگین زمان به واحد ساعت و دقیقه
+        $averageTimeIntervalFormatted = Carbon::now()->addMinutes($averageTimeIntervalInMinutes)->diffForHumans([
+            'parts' => 2,
+            'short' => true,
+            'syntax' => Carbon::DIFF_ABSOLUTE
+        ]);
+        
+        return $averageTimeIntervalFormatted;
     }
 
 }
