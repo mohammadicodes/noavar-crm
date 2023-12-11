@@ -122,6 +122,16 @@ class User {
         return $customers;
     }
 
+    public function getCustomersByNameAndCode($q) {
+        $nameArabic = str_replace(['ی', 'ک'], ['ي', 'ك'], $q);
+        $customers = KosarCustomers::where('CustomerName', 'LIKE', "%$q%")->orWhere('CustomerName', 'LIKE', "%$nameArabic%")->orWhere('CustomerCode', 'LIKE', "%$q%")->take(5)->get();
+        foreach($customers as &$customer) {
+            $customer->CustomerMobile = $this->getCustomerMobile($customer);
+        }
+
+        return $customers;
+    }
+
     public function hasCustomerByCode($customerCode) {
         return KosarCustomers::where('CustomerCode', $customerCode)->exists();
     }
