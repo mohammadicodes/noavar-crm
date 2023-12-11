@@ -53,7 +53,7 @@ class User {
     public function getMyCustomerCode() {
         $usermeta = UserMeta::where([
             ['user_id', '=', $_SESSION['UID']],
-            ['meta_key', '=', '_KosarCustomerCode']
+            ['meta_key', '=', '_kcc']
         ])->first();
 
         return $usermeta ? $this->hasCustomerByCode($usermeta->meta_value) ? $usermeta->meta_value : 0 : 0;
@@ -97,7 +97,7 @@ class User {
 
     public function getCustomerMobile($customer) {
         $usermeta = UserMeta::where([
-            ['meta_key', '=', '_KosarCustomerCode'],
+            ['meta_key', '=', '_kcc'],
             ['meta_value', '=', $customer->CustomerCode]
         ])->first();
 

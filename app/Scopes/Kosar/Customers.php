@@ -18,7 +18,7 @@ class Customers implements Scope
         $builder->whereExists(function ($query) use ($userMetaTable, $thisModelTable) {
             $query->select('user_id')
                 ->from(\DB::raw($userMetaTable))
-                ->where('meta_key', '_KosarCustomerCode')
+                ->where('meta_key', '_kcc')
                 ->where('meta_value', \DB::raw($thisModelTable . '.CustomerCode'));
         });
     }
