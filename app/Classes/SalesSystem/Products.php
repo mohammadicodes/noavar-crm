@@ -110,6 +110,7 @@ class Products {
         $order_status_txt = [
             "Registered" => 'ثبت شده',
             "Reviewed" => 'بررسی شده',
+            "Invoiced" => 'فاکتور شده',
             "Sended" => 'ارسال شده',
         ];
 
@@ -120,6 +121,7 @@ class Products {
         $order_status_txt = [
             "Registered" => '<span class="badge text-bg-primary">'.$this->getOrderStatusText($order_status).'</span>',
             "Reviewed" => '<span class="badge text-bg-warning">'.$this->getOrderStatusText($order_status).'</span>',
+            "Invoiced" => '<span class="badge text-bg-info">'.$this->getOrderStatusText($order_status).'</span>',
             "Sended" => '<span class="badge text-bg-success">'.$this->getOrderStatusText($order_status).'</span>',
         ];
 
