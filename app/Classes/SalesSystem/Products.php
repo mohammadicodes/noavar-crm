@@ -6,7 +6,7 @@ use App\Models\Kosar\MojudiNoavarParsia;
 use App\Models\SalesSystem\Invoices;
 use App\Models\SalesSystem\Basket;
 use App\Models\SalesSystem\BookMeta;
-use App\Models\Kosar\Factor;
+use App\Models\Kosar\Factor as KosarFactor;
 
 use Carbon\Carbon;
 
@@ -88,6 +88,10 @@ class Products {
 
     public function getInvoice($id) {
         return Invoices::with('customer', 'user')->where('id', $id)->first();
+    }
+
+    public function getKosarInvoiceByOrderCode($OrderID) {
+        return KosarFactor::where('OrderID', $OrderID)->first();
     }
 
     public function removeInvoice($id) {
