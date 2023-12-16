@@ -41,7 +41,7 @@ class TicketController extends Controller
         $holidaysDate = new \App\Date\holidaysDate();
 
         $title = $request->title;
-        $answer = $request->desc;
+        $answer = str_replace(PHP_EOL,'<br>',$request->desc);
         $phoneNumber = $request->mobile;
 
         $user = $this->TicketFunctions->GetOrRegisterUserByMobileNumber($phoneNumber);
