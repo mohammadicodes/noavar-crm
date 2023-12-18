@@ -696,7 +696,7 @@ device_name: ' . $device_name . '
 		];
 
 		$FCM = new \Notify\FCM();
-		$FCM->send($title, $text, $user_ids, $extraParams);
+		return $FCM->send($title, $text, $user_ids, $extraParams);
 	}
 
 	public function sendSmsForOperators($sid, $tid, $text = null, $isSendSMS = true)
@@ -728,7 +728,10 @@ device_name: ' . $device_name . '
 
 		foreach ($operators as $user) $user_ids[] = $user->id;
 
-		$this->sendFcm($tid, 'تیکت', $text, $user_ids);
+		$fcm = $this->sendFcm($tid, 'تیکت', $text, $user_ids);
+		if($_SESSION['UID'] == 109859) {
+			pdd($fcm);
+		}
 
 		if($isSendSMS){
 			if($department_id == 1){
