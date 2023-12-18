@@ -729,9 +729,9 @@ device_name: ' . $device_name . '
 		foreach ($operators as $user) $user_ids[] = $user->id;
 
 		$fcm = $this->sendFcm($tid, 'تیکت', $text, $user_ids);
-		if($_SESSION['UID'] == 109859) {
-			pdd($fcm);
-		}
+		// if($_SESSION['UID'] == 109859) {
+		// 	pdd($fcm);
+		// }
 
 		if($isSendSMS){
 			if($department_id == 1){
