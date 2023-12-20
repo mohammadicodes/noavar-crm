@@ -23,6 +23,7 @@ class TicketCreateCommand
     public $ticket_type;
     public $ticket_priority;
     public $ticket_status;
+    public $device_type = 'web';
     public $comment;
     public $last_user_comment;
     public $rating_level;
