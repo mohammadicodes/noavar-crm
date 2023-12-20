@@ -10,10 +10,7 @@ class VideoController extends Controller
     public const ANDROID = 1;
     public const WINDOWS = 2;
 
-    public function __construct()
-    {
-
-    }
+    public function __construct(){}
 
     public function androidVideoDownloaded(Request $request)
     {
@@ -21,24 +18,10 @@ class VideoController extends Controller
 
             $this->_videoDownloaded($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token);
 
-            return [
-                "result" => true,
-                "msg" => null,
-                "code" => 200,
-                "status" => true,
-                "token" => null,
-            ];
+            return $this->_returnSuccessJson();
         }
 
-        
-        return [
-            "result" => null,
-            "msg" => "پارامتر های ارسالی اشتباه می باشد",
-            "code" => 200,
-            "status" => false,
-            "token" => null,
-        ];
-
+        return $this->_returnErrorJson('پارامتر های ارسالی اشتباه می باشد');
     }
 
     public function windowsVideoDownloaded(Request $request)
@@ -47,23 +30,10 @@ class VideoController extends Controller
 
             $this->_videoDownloaded($request->user_id, $request->class_id, self::WINDOWS, $request->video_name, $request->video_token);
 
-            return [
-                "result" => true,
-                "msg" => null,
-                "code" => 200,
-                "status" => true,
-                "token" => null,
-            ];
+            return $this->_returnSuccessJson();
         }
 
-        
-        return [
-            "result" => null,
-            "msg" => "پارامتر های ارسالی اشتباه می باشد",
-            "code" => 200,
-            "status" => false,
-            "token" => null,
-        ];
+        return $this->_returnErrorJson('پارامتر های ارسالی اشتباه می باشد');
     }
 
     private function _videoDownloaded($user_id, $class_id, $application_id, $video_name, $video_token)
@@ -77,6 +47,28 @@ class VideoController extends Controller
         $videoDownloaded->save();
 
         return $videoDownloaded;
+    }
+
+    private function _returnErrorJson($msg = '')
+    {
+        return [
+            "result" => null,
+            "msg" => $msg,
+            "code" => 200,
+            "status" => false,
+            "token" => null,
+        ];
+    }
+
+    private function _returnSuccessJson($result = true, $msg = null)
+    {
+        return [
+            "result" => $result,
+            "msg" => $msg,
+            "code" => 200,
+            "status" => true,
+            "token" => null,
+        ];
     }
 
 }

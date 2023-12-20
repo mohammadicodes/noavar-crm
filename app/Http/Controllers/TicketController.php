@@ -36,13 +36,15 @@ class TicketController extends Controller
 
         $date = new \DateTime(null, new \DateTimeZone('Asia/Tehran'));
         $time = $date->format('Y-m-d H:i:s');
-        $sid = 2;
+        $sid = $request->has('department_id') ? $request->department_id : 2;
 
         $holidaysDate = new \App\Date\holidaysDate();
 
         $title = $request->title;
         $answer = str_replace(PHP_EOL,'<br>',$request->desc);
         $phoneNumber = $request->mobile;
+
+        $device_type = $request->device_type ?? 'web';
 
         $user = $this->TicketFunctions->GetOrRegisterUserByMobileNumber($phoneNumber);
 
@@ -57,6 +59,7 @@ class TicketController extends Controller
             'ticket_priority' => 'high',
             'ticket_type' => 'ticket',
             'user_visited' => 0,
+            'device_type' => $device_type
         );
 
         $flg = 0;
