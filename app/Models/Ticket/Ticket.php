@@ -38,7 +38,8 @@ class Ticket extends Model
         'rating_level',
         'comment',
         'last_user_comment',
-        'average_response'
+        'average_response',
+        'no_answare'
     ];
     
     public function __construct(array $attributes = [])

@@ -436,7 +436,7 @@ class Database
 		return \App\Handlers\Ticket\TicketHandler::update($TicketUpdateCommand);
 	}
 
-	public function addTicketForAdmin($title, $msg, $user_id, $isLateResponse = 0)
+	public function addTicketForAdmin($title, $msg, $user_id, $isLateResponse = 0, $no_answare = 0)
 	{
 		$date = new \DateTime(null, new \DateTimeZone('Asia/Tehran'));
 		$time = $date->format('Y-m-d H:i:s');
@@ -452,6 +452,7 @@ class Database
 			'ticket_priority' => 'low',
 			'ticket_type' => 'ticket',
 			'isLateResponse' => $isLateResponse,
+			'no_answare' => $no_answare,
 		);
 
 		$this->Begin_Tr();
@@ -1236,7 +1237,7 @@ class Database
 			\App\Handlers\Ticket\ForwardHandler::create($ForwardCreateCommand);
 
 			$html = "در بازه زمانی 24 ساعت گذشته تیکت شماره <a target='_blank' href='/projects/ticket/show-ticket.php?Show_Ticket=$ticket_id&showResponse=$response_id'>$ticket_id</a> ، از سمت واحد $department ،هنوز پاسخ داده شده . لطفا بررسی نمایید<br>";
-			$this->addTicketForAdmin("دیر پاسخ دادن تیکت $ticket_id", $html, $user_id, 1);
+			$this->addTicketForAdmin("دیر پاسخ دادن تیکت $ticket_id", $html, $user_id, 1, 1);
 		}
 	}
 

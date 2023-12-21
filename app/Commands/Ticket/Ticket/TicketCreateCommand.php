@@ -27,4 +27,5 @@ class TicketCreateCommand
     public $comment;
     public $last_user_comment;
     public $rating_level;
+    public $no_answare = 0;
 }

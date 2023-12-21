@@ -28,4 +28,5 @@ class TicketUpdateCommand {
     public $last_user_comment;
     public $rating_level;
     public $average_response;
+    public $no_answare = 0;
 }
