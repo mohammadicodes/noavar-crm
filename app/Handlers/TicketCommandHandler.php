@@ -50,13 +50,11 @@ class TicketCommandHandler
             $firstTimestamp = strtotime($date);
             $secondTimestamp = strtotime($res->date);
 
-            if ($secondTimestamp < $firstTimestamp) {
+            if ($secondTimestamp < $firstTimestamp)
                 $ticket->update(['ticket_status' => 'Closed']);
-            }
 
-            if($callback != null) {
+            if ($callback != null)
                 $callback($ticket);
-            }
         }
         return true;
     }
