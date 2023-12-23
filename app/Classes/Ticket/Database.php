@@ -1209,9 +1209,13 @@ class Database
 		return \App\Handlers\Ticket\TicketHandler::update($TicketUpdateCommand);
 	}
 
+	public function oneDayAgo() {
+		return \DB::select('SELECT DATE_SUB(NOW(), INTERVAL 1 DAY) as oneDayAgo')[0]->oneDayAgo;
+	}
+
 	public function close_ticket_after_user_not_response_2_days()
 	{
-		return \App\Handlers\TicketCommandHandler::closeTicketsOlderThanDate(date('Y-m-d H:i:s', strtotime('-1 days')), function($ticket){
+		return \App\Handlers\TicketCommandHandler::closeTicketsOlderThanDate($this->oneDayAgo(), function($ticket){
 			$this->sendPmCloseTicket($ticket->id, 0);
 		});
 	}
