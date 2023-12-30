@@ -37,7 +37,7 @@ class Products {
         $OFFSET = $page <= 1 ? 0 : $page * $this->postPerPage;
 
         // $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1";
-        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE `StackRef` IN(1)";
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE `GoodCode` != '' ";
         $bindings = [];
 
         if($q) {
