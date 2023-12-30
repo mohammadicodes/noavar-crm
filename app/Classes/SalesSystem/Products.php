@@ -58,8 +58,8 @@ class Products {
             $bindings[] = $customerCode;
         }
 
-        if($checked_not_purchased) {
-            $query .= " AND `sendtosite` IN('بله','سامانه')";
+        if($checked_others_book) {
+            $query .= " AND `sendtosite` IN('سامانه')";
         } else {
             $query .= " AND `sendtosite` IN('بله')";
         }
