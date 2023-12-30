@@ -61,7 +61,7 @@ class Products {
         if($checked_others_book) {
             $query .= " AND `sendtosite` IN('سامانه')";
         } else {
-            $query .= " AND `sendtosite` IN('بله') AND `Active` = 1";
+            $query .= " AND `sendtosite` IN('بله') AND `StackRef` = 1";
         }
 
         $query .= " ORDER by `id` DESC LIMIT ? OFFSET ?";
