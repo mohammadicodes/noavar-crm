@@ -24,6 +24,18 @@ class VideoController extends Controller
         return $this->_returnErrorJson('پارامتر های ارسالی اشتباه می باشد');
     }
 
+    public function androidVideoOnline(Request $request)
+    {
+        if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
+
+            $this->_videoDownloaded($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token);
+
+            return $this->_returnSuccessJson();
+        }
+
+        return $this->_returnErrorJson('پارامتر های ارسالی اشتباه می باشد');
+    }
+
     public function windowsVideoDownloaded(Request $request)
     {
         if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {

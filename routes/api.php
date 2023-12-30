@@ -326,10 +326,6 @@ Route::group([
                                     });
 
                                 });
-
-                                // حذف آزمون
-                                // users/{userID}/courses/{courseID}/delete/azmoon
-                                Route::post('/delete/azmoon', [\App\Http\Controllers\CourseController::class, 'delete_azmoon']);
                             });
 
                         });
@@ -387,6 +383,10 @@ Route::group([
                                     ];
                                 });
 
+                                // حذف آزمون
+                                // users/{userID}/quizzes/{quizID}/delete
+                                Route::post('/delete', [\App\Http\Controllers\CourseController::class, 'delete_azmoon']);
+
                             });
 
 
@@ -421,6 +421,10 @@ Route::group([
                             // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
                             // apps/logs/normal/android/downloaded/video
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'androidVideoDownloaded']);
+
+                            // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
+                            // apps/logs/normal/android/online/video
+                            Route::post('/online/video', [\App\Http\Controllers\VideoController::class, 'androidVideoOnline']);
                             
                             // ارسال لاگ نوتیفیکشن در اپلیکیشن اندروید
                             // apps/logs/normal/android/fcm/log

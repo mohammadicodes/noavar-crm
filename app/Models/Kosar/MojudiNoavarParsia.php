@@ -55,10 +55,9 @@ class MojudiNoavarParsia extends Model
         'SellPrice6Str',
     ];
 
-    protected static function boot()
-    {
-        parent::boot();
-
-        static::addGlobalScope(new ProductsScope);
-    }
+    // protected static function boot()
+    // {
+    //     parent::boot();
+    //     static::addGlobalScope(new ProductsScope);
+    // }
 }
