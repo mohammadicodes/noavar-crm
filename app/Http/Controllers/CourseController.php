@@ -68,9 +68,9 @@ class CourseController extends Controller
         ]);
     }
 
-    public function delete_azmoon(Request $request, $userID, $courseID)
+    public function delete_azmoon(Request $request, $userID, $quizID)
     {
-        $azmoonEntries = AzmoonEntries::where('user_id', $userID)->where('azmoon_id', $request->azmoon_id)->first();
+        $azmoonEntries = AzmoonEntries::where('user_id', $userID)->where('azmoon_id', $quizID)->first();
         if ($azmoonEntries) {
             $azmoonEntries->deleted_at = date('Y-m-d H:i:s');
             $azmoonEntries->save();

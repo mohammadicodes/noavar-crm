@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 use App\Models\Kosar\Customers;
 use App\Models\Ticket\User;
-use App\Models\Kosar\MojudiNoavarParsia;
+use App\Models\Kosar\MojudiNoavarParsiaOthers;
 
 class BookMeta extends Model
 {
@@ -24,6 +24,6 @@ class BookMeta extends Model
 
     public function mojudi_noavar_parsia()
     {
-        return $this->hasOne(MojudiNoavarParsia::class, 'GoodCode', 'item_id');
+        return $this->hasOne(MojudiNoavarParsiaOthers::class, 'GoodCode', 'item_id');
     }
 }
