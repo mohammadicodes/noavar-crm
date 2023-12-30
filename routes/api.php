@@ -57,7 +57,8 @@ Route::group([
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterUsername/new_get.php");
                             });
 
-                            // ارسال otp
+                            // دریافت کد او تی پی در صورت ارسال عدد یک به سرشماره
+                            // https://npub.ir/FAQ/?496
                             // users/guest/auth/signin/checkOpt
                             Route::post('/checkOpt', [\App\Http\Controllers\UserController::class, 'checkOpt'])->name('api-guest-checkOpt');
 
@@ -148,11 +149,13 @@ Route::group([
                             // موارد مربوط دیالوگ تایید
                             Route::group(['prefix' => '/dialog'], function () {
 
-                                // ثبت کاربر در تیبل دیالوگ: application__dialog
+                                // ثبت لاگ کاربر در صورت تایید دیالوگ اندروید برای دریافت اطلاع رسانی
+                                // https://npub.ir/FAQ/?497
                                 // users/{userID}/auth/dialog/submit
                                 Route::post('/submit', [\App\Http\Controllers\UserController::class, 'submit_dialog']);
 
-                                // چک کردن کاربر در تیبل دیالوگ: application__dialog
+                                // چک کردن لاگ کاربر در صورت تایید دیالوگ اندروید برای دریافت اطلاع رسانی
+                                // https://npub.ir/FAQ/?498
                                 // users/{userID}/auth/dialog/check
                                 Route::post('/check', [\App\Http\Controllers\UserController::class, 'check_dialog']);
 
@@ -274,11 +277,11 @@ Route::group([
                             Route::group(['prefix' => '/{courseID}'], function () {
 
                                 Route::group(['prefix' => '/link'], function () {
-                                    // گزارش خرابی لینک
+                                    // گزارش خرابی لینک ایتا
+                                    // https://npub.ir/FAQ/?499
                                     // users/{userID}/courses/{courseID}/link/failure
                                     Route::post('/failure', [\App\Http\Controllers\CourseController::class, 'link_failure']);
                                 });
-
 
                                 // گرفتن (مشخصات کلی) یکی از دوره های یک کاربر
                                 // TODO: Should be implemented if it's necessary.
@@ -368,19 +371,13 @@ Route::group([
                                 });
 
                                 // حذف آزمون
+                                // https://npub.ir/FAQ/?500
                                 // users/{userID}/quizzes/{quizID}/delete
                                 Route::post('/delete', [\App\Http\Controllers\CourseController::class, 'delete_azmoon']);
-
                             });
-
-
                         });
-
                     });
-
-
                 });
-
             });
 
             // اپلیکیشن های اندروید و ویندوز (apps)
