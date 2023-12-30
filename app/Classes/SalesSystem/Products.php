@@ -32,7 +32,7 @@ class Products {
         return MojudiNoavarParsiaOthers::where('GoodCode', $id)->first();
     }
 
-    public function getProductsByLimitOffset($customerCode, $page = 1, $q = null, $checked_not_purchased = false) {
+    public function getProductsByLimitOffset($customerCode, $page = 1, $q = null, $checked_not_purchased = false, $checked_others_book = false) {
         $qArabic = str_replace(['ی', 'ک'], ['ي', 'ك'], $q);
         $OFFSET = $page <= 1 ? 0 : $page * $this->postPerPage;
 
@@ -56,6 +56,12 @@ class Products {
                 WHERE t.id = sb.item_id and sb.customer_code = ?
             )";
             $bindings[] = $customerCode;
+        }
+
+        if($checked_not_purchased) {
+            $query .= " AND `sendtosite` IN('بله','سامانه')";
+        } else {
+            $query .= " AND `sendtosite` IN('بله')";
         }
 
         $query .= " ORDER by `id` DESC LIMIT ? OFFSET ?";
@@ -161,8 +167,7 @@ class Products {
     }
 
     public function getProductsInBookMeta($key, $limit = 50) {
-        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
-        AND GoodCode IN(select item_id from`salessystem__book_meta` WHERE `meta_key` = ? ORDER by `id` DESC) LIMIT ?";
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE GoodCode IN(select item_id from`salessystem__book_meta` WHERE `meta_key` = ? ORDER by `id` DESC) LIMIT ?";
 
         $bindings = [$key, $limit];
 
@@ -172,14 +177,12 @@ class Products {
     }
 
     public function getTopProductsFrequentPurchases($customerCode, $limit = 50) {
-        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
-        AND GoodCode IN(select item_id from`salessystem__basket` WHERE `customer_code` = ? ORDER BY `count` DESC) LIMIT ?";
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE GoodCode IN(select item_id from`salessystem__basket` WHERE `customer_code` = ? ORDER BY `count` DESC) LIMIT ?";
         $bindings = [$customerCode, $limit];
 
         $result = \DB::select($query, $bindings);
         if(!$result) {
-            $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE `sendtosite` = 'بله' AND `StackRef` = 1 
-        AND GoodCode IN(select item_id from`salessystem__basket` ORDER BY `count` DESC) LIMIT ?";
+            $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE GoodCode IN(select item_id from`salessystem__basket` ORDER BY `count` DESC) LIMIT ?";
             $bindings = [$limit];
 
             $result = \DB::select($query, $bindings);
@@ -189,8 +192,7 @@ class Products {
     }
 
     public function getTopProductsNew($limit = 50) {
-        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE t.`sendtosite` = 'بله' AND t.`StackRef` = 1 
-        AND t.nasher IN('پارسیا','نوآور') 
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE  t.nasher IN('پارسیا','نوآور') 
         AND t.PrivateCodeForSort NOT LIKE '%/%' 
         AND NOT EXISTS(SELECT 0 FROM `0mojudi_noavar_parsia_others_kowsar` tt WHERE tt.PrivateCodeForSort LIKE CONCAT(t.PrivateCodeForSort, '%/%'))
         ORDER BY `id` DESC LIMIT ?";
@@ -200,8 +202,7 @@ class Products {
     }
 
     public function getTopProductsBookUpdated($limit = 50) {
-        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE t.`sendtosite` = 'بله' AND t.`StackRef` = 1 
-        AND t.PrivateCodeForSort IN(SELECT MAX(PrivateCodeForSort) AS LatestCode FROM 0mojudi_noavar_parsia_others_kowsar WHERE PrivateCodeForSort LIKE '%/%' GROUP BY SUBSTRING_INDEX(PrivateCodeForSort, '/', 1))
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE  t.PrivateCodeForSort IN(SELECT MAX(PrivateCodeForSort) AS LatestCode FROM 0mojudi_noavar_parsia_others_kowsar WHERE PrivateCodeForSort LIKE '%/%' GROUP BY SUBSTRING_INDEX(PrivateCodeForSort, '/', 1))
         ORDER BY `id` DESC LIMIT ?";
         $bindings = [$limit];
 
@@ -209,8 +210,7 @@ class Products {
     }
 
     public function getTopProductsNotPurchased($customerCode, $limit = 50) {
-        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE t.`sendtosite` = 'بله' AND t.`StackRef` = 1 
-        AND NOT EXISTS(SELECT sb.item_id FROM `salessystem__basket` sb WHERE t.id = sb.item_id and sb.customer_code = ?)
+        $query = "SELECT * FROM `0mojudi_noavar_parsia_others_kowsar` t WHERE  NOT EXISTS(SELECT sb.item_id FROM `salessystem__basket` sb WHERE t.id = sb.item_id and sb.customer_code = ?)
         ORDER BY `id` DESC LIMIT ?";
         $bindings = [$customerCode, $limit];
 
