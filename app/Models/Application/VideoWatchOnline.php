@@ -18,6 +18,7 @@ class VideoWatchOnline extends Model
         'class_id',
         'application_id',
         'video_name',
-        'video_token'
+        'video_token',
+        'duration'
     ];
 }

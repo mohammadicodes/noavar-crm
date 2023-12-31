@@ -427,7 +427,7 @@ Route::group([
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoDownloaded']);
 
                             // ارسال لاگ تماشای آنلاین ویدیو در اپلیکیشن ویندوز
-                            // apps/logs/normal/windows/downloaded/video
+                            // apps/logs/normal/windows/online/video
                             Route::post('/online/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoOnline']);
 
                         });

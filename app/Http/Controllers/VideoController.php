@@ -17,7 +17,7 @@ class VideoController extends Controller
     {
         if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
 
-            $this->_videoDownloaded($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token);
+            $this->_videoDownloaded($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token, $request->duration ?? 0);
 
             return $this->_returnSuccessJson();
         }
@@ -29,7 +29,7 @@ class VideoController extends Controller
     {
         if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
 
-            $this->_videoWatchOnline($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token);
+            $this->_videoWatchOnline($request->user_id, $request->class_id, self::ANDROID, $request->video_name, $request->video_token, $request->duration ?? 0);
 
             return $this->_returnSuccessJson();
         }
@@ -41,7 +41,7 @@ class VideoController extends Controller
     {
         if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
 
-            $this->_videoWatchOnline($request->user_id, $request->class_id, self::WINDOWS, $request->video_name, $request->video_token);
+            $this->_videoWatchOnline($request->user_id, $request->class_id, self::WINDOWS, $request->video_name, $request->video_token, $request->duration ?? 0);
 
             return $this->_returnSuccessJson();
         }
@@ -53,7 +53,7 @@ class VideoController extends Controller
     {
         if ($request->hasAny("user_id", "class_id", "video_name", "video_token")) {
 
-            $this->_videoDownloaded($request->user_id, $request->class_id, self::WINDOWS, $request->video_name, $request->video_token);
+            $this->_videoDownloaded($request->user_id, $request->class_id, self::WINDOWS, $request->video_name, $request->video_token, $request->duration ?? 0);
 
             return $this->_returnSuccessJson();
         }
@@ -61,7 +61,7 @@ class VideoController extends Controller
         return $this->_returnErrorJson('پارامتر های ارسالی اشتباه می باشد');
     }
 
-    private function _videoDownloaded($user_id, $class_id, $application_id, $video_name, $video_token)
+    private function _videoDownloaded($user_id, $class_id, $application_id, $video_name, $video_token, $duration = 0)
     {
         $videoDownloaded = new VideoDownloaded();
         $videoDownloaded->user_id = $user_id;
@@ -69,22 +69,24 @@ class VideoController extends Controller
         $videoDownloaded->application_id = $application_id;
         $videoDownloaded->video_name = $video_name;
         $videoDownloaded->video_token = $video_token;
+        $videoDownloaded->duration = $duration;
         $videoDownloaded->save();
 
         return $videoDownloaded;
     }
 
-    private function _videoWatchOnline($user_id, $class_id, $application_id, $video_name, $video_token)
+    private function _videoWatchOnline($user_id, $class_id, $application_id, $video_name, $video_token, $duration = 0)
     {
-        $videoDownloaded = new VideoWatchOnline();
-        $videoDownloaded->user_id = $user_id;
-        $videoDownloaded->class_id = $class_id;
-        $videoDownloaded->application_id = $application_id;
-        $videoDownloaded->video_name = $video_name;
-        $videoDownloaded->video_token = $video_token;
-        $videoDownloaded->save();
+        $VideoWatchOnline = new VideoWatchOnline();
+        $VideoWatchOnline->user_id = $user_id;
+        $VideoWatchOnline->class_id = $class_id;
+        $VideoWatchOnline->application_id = $application_id;
+        $VideoWatchOnline->video_name = $video_name;
+        $VideoWatchOnline->video_token = $video_token;
+        $VideoWatchOnline->duration = $duration;
+        $VideoWatchOnline->save();
 
-        return $videoDownloaded;
+        return $VideoWatchOnline;
     }
 
     private function _returnErrorJson($msg = '')
