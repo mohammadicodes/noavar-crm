@@ -724,7 +724,6 @@ Route::group([
                             // https://npub.ir/FAQ/?330
                             // users/guest/auth/signin/enterPassword
                             Route::post('/enterPassword', [\App\Http\Controllers\GuestController::class, 'enterPassword']);
-
                         });
 
                         // مجوزهای کاربر میهمان (permissions)
