@@ -400,10 +400,12 @@ Route::group([
                             });
 
                             // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
+                            // https://npub.ir/FAQ/?501
                             // apps/logs/normal/android/downloaded/video
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'androidVideoDownloaded']);
 
                             // ارسال لاگ تماشای آنلاین ویدیو در اپلیکیشن اندروید
+                            // https://npub.ir/FAQ/?501
                             // apps/logs/normal/android/online/video
                             Route::post('/online/video', [\App\Http\Controllers\VideoController::class, 'androidVideoOnline']);
                             
@@ -423,10 +425,12 @@ Route::group([
                             });
 
                             // ارسال لاگ دانلود ویدیو در اپلیکیشن ویندوز
+                            // https://npub.ir/FAQ/?501
                             // apps/logs/normal/windows/downloaded/video
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoDownloaded']);
 
                             // ارسال لاگ تماشای آنلاین ویدیو در اپلیکیشن ویندوز
+                            // https://npub.ir/FAQ/?501
                             // apps/logs/normal/windows/online/video
                             Route::post('/online/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoOnline']);
 
