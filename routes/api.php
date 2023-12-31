@@ -403,7 +403,7 @@ Route::group([
                             // apps/logs/normal/android/downloaded/video
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'androidVideoDownloaded']);
 
-                            // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
+                            // ارسال لاگ تماشای آنلاین ویدیو در اپلیکیشن اندروید
                             // apps/logs/normal/android/online/video
                             Route::post('/online/video', [\App\Http\Controllers\VideoController::class, 'androidVideoOnline']);
                             
@@ -422,9 +422,13 @@ Route::group([
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/v/logger.php");
                             });
 
-                            // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
+                            // ارسال لاگ دانلود ویدیو در اپلیکیشن ویندوز
                             // apps/logs/normal/windows/downloaded/video
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoDownloaded']);
+
+                            // ارسال لاگ تماشای آنلاین ویدیو در اپلیکیشن ویندوز
+                            // apps/logs/normal/windows/downloaded/video
+                            Route::post('/online/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoOnline']);
 
                         });
 
