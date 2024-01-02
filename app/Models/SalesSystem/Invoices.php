@@ -23,6 +23,7 @@ class Invoices extends Model
         'export_xml',
         'order_status',
         'description',
+        'table_book_no_exists',
         'created_at',
         'updated_at',
     ];
