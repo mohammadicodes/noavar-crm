@@ -54,7 +54,11 @@ class UserController extends Controller
                     [$time_offset, $phone, $user_sent_login_keyword]
                 );
 
-                if ($rows) {
+                // کاربرانی که بعلت اهانت و ... بهشون خدمات نخواهیم داد
+                require_once($_SERVER["DOCUMENT_ROOT"] . "/logins/blacklistPhones.php");
+                $blacklistPhones = getUsersInBlacklistPhones();
+
+                if ($rows && in_array($phone, $blacklistPhones) === false) {
 
                     $set_deatils_used_query = \DB::statement(
                         "UPDATE `0sms` SET `details`='used' WHERE `time` > ? and `sender` LIKE ? AND `content` LIKE ? AND `details` is null",
