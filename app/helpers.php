@@ -131,6 +131,7 @@ if (!function_exists('custom_helpers_defined')) {
 
     function forceFilePutContents($filepath, $message)
     {
+        $filepath = str_replace('|','-',$filepath);
         try {
             $isInFolder = preg_match("/^(.*)\/([^\/]+)$/", $filepath, $filepathMatches);
             if ($isInFolder) {
@@ -217,7 +218,8 @@ if (!function_exists('custom_helpers_defined')) {
         function __($key = null, $replace = [], $locale = null)
         {
             if (is_array($replace) === false)
-                return wp__($key, $replace);
+                return $key;
+//                return wp__($key, $replace);
 
             if (is_null($key))
                 return $key;
