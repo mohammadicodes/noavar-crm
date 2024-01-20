@@ -637,6 +637,13 @@ Route::group([
                             $http_response_code = 200;
                             return response(["result" => "ok"], $http_response_code);
                         });
+                        
+                        // گرفتن لیست نرم افزارهای بلک لیست و وایت لیست ویندوز
+                        // https://npub.ir/FAQ/?517
+                        // apps/public/get/blacklistAndWhitelistApps
+                        Route::get('/blacklistAndWhitelistApps', function (Request $request) {
+                            return file_get_contents($_SERVER["DOCUMENT_ROOT"] . "/v/check_recording_app.json");
+                        });
 
                     });
 
