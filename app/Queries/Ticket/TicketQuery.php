@@ -310,6 +310,8 @@ class TicketQuery
                 'ti_ticket.comment',
                 'ti_ticket.updated_at',
                 'ti_ticket.isLateResponse',
+                'ti_ticket.device_type',
+                'ti_ticket.no_answare',
             )
             ->leftJoin('ti_category', 'ti_ticket.category_id', '=', 'ti_category.id')
             ->leftJoin('ti_ticket_state', 'ti_ticket_state.ticket_id', '=', 'ti_ticket.id')

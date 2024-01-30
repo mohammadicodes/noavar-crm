@@ -57,7 +57,8 @@ Route::group([
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/guest/auth/signin/enterUsername/new_get.php");
                             });
 
-                            // ارسال otp
+                            // دریافت کد او تی پی در صورت ارسال عدد یک به سرشماره
+                            // https://npub.ir/FAQ/?496
                             // users/guest/auth/signin/checkOpt
                             Route::post('/checkOpt', [\App\Http\Controllers\UserController::class, 'checkOpt'])->name('api-guest-checkOpt');
 
@@ -148,11 +149,13 @@ Route::group([
                             // موارد مربوط دیالوگ تایید
                             Route::group(['prefix' => '/dialog'], function () {
 
-                                // ثبت کاربر در تیبل دیالوگ: application__dialog
+                                // ثبت لاگ کاربر در صورت تایید دیالوگ اندروید برای دریافت اطلاع رسانی
+                                // https://npub.ir/FAQ/?497
                                 // users/{userID}/auth/dialog/submit
                                 Route::post('/submit', [\App\Http\Controllers\UserController::class, 'submit_dialog']);
 
-                                // چک کردن کاربر در تیبل دیالوگ: application__dialog
+                                // چک کردن لاگ کاربر در صورت تایید دیالوگ اندروید برای دریافت اطلاع رسانی
+                                // https://npub.ir/FAQ/?498
                                 // users/{userID}/auth/dialog/check
                                 Route::post('/check', [\App\Http\Controllers\UserController::class, 'check_dialog']);
 
@@ -290,11 +293,11 @@ Route::group([
                             Route::group(['prefix' => '/{courseID}'], function () {
 
                                 Route::group(['prefix' => '/link'], function () {
-                                    // گزارش خرابی لینک
+                                    // گزارش خرابی لینک ایتا
+                                    // https://npub.ir/FAQ/?499
                                     // users/{userID}/courses/{courseID}/link/failure
                                     Route::post('/failure', [\App\Http\Controllers\CourseController::class, 'link_failure']);
                                 });
-
 
                                 // گرفتن (مشخصات کلی) یکی از دوره های یک کاربر
                                 // TODO: Should be implemented if it's necessary.
@@ -326,10 +329,6 @@ Route::group([
                                     });
 
                                 });
-
-                                // حذف آزمون
-                                // users/{userID}/courses/{courseID}/delete/azmoon
-                                Route::post('/delete/azmoon', [\App\Http\Controllers\CourseController::class, 'delete_azmoon']);
                             });
 
                         });
@@ -387,16 +386,14 @@ Route::group([
                                     ];
                                 });
 
+                                // حذف آزمون
+                                // https://npub.ir/FAQ/?500
+                                // users/{userID}/quizzes/{quizID}/delete
+                                Route::post('/delete', [\App\Http\Controllers\CourseController::class, 'delete_azmoon']);
                             });
-
-
                         });
-
                     });
-
-
                 });
-
             });
 
             // اپلیکیشن های اندروید و ویندوز (apps)
@@ -419,8 +416,14 @@ Route::group([
                             });
 
                             // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
+                            // https://npub.ir/FAQ/?501
                             // apps/logs/normal/android/downloaded/video
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'androidVideoDownloaded']);
+
+                            // ارسال لاگ تماشای آنلاین ویدیو در اپلیکیشن اندروید
+                            // https://npub.ir/FAQ/?501
+                            // apps/logs/normal/android/online/video
+                            Route::post('/online/video', [\App\Http\Controllers\VideoController::class, 'androidVideoOnline']);
                             
                             // ارسال لاگ نوتیفیکشن در اپلیکیشن اندروید
                             // apps/logs/normal/android/fcm/log
@@ -437,9 +440,15 @@ Route::group([
                                 require_once($_SERVER["DOCUMENT_ROOT"] . "/v/logger.php");
                             });
 
-                            // ارسال لاگ دانلود ویدیو در اپلیکیشن اندروید
+                            // ارسال لاگ دانلود ویدیو در اپلیکیشن ویندوز
+                            // https://npub.ir/FAQ/?501
                             // apps/logs/normal/windows/downloaded/video
                             Route::post('/downloaded/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoDownloaded']);
+
+                            // ارسال لاگ تماشای آنلاین ویدیو در اپلیکیشن ویندوز
+                            // https://npub.ir/FAQ/?501
+                            // apps/logs/normal/windows/online/video
+                            Route::post('/online/video', [\App\Http\Controllers\VideoController::class, 'windowsVideoOnline']);
 
                         });
 
@@ -628,6 +637,13 @@ Route::group([
                             $http_response_code = 200;
                             return response(["result" => "ok"], $http_response_code);
                         });
+                        
+                        // گرفتن لیست نرم افزارهای بلک لیست و وایت لیست ویندوز
+                        // https://npub.ir/FAQ/?517
+                        // apps/public/get/blacklistAndWhitelistApps
+                        Route::get('/blacklistAndWhitelistApps', function (Request $request) {
+                            return file_get_contents($_SERVER["DOCUMENT_ROOT"] . "/v/check_recording_app.json");
+                        });
 
                     });
 
@@ -715,7 +731,6 @@ Route::group([
                             // https://npub.ir/FAQ/?330
                             // users/guest/auth/signin/enterPassword
                             Route::post('/enterPassword', [\App\Http\Controllers\GuestController::class, 'enterPassword']);
-
                         });
 
                         // مجوزهای کاربر میهمان (permissions)

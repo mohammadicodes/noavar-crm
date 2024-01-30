@@ -34,10 +34,12 @@ class Ticket extends Model
         'ticket_type',
         'ticket_priority',
         'ticket_status',
+        'device_type',
         'rating_level',
         'comment',
         'last_user_comment',
-        'average_response'
+        'average_response',
+        'no_answare'
     ];
     
     public function __construct(array $attributes = [])

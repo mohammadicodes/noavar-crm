@@ -10,6 +10,7 @@ class Products implements Scope
 {
     public function apply(Builder $builder, Model $model)
     {
-        $builder->where('StackRef', '1')->where('sendtosite', 'بله');
+        // $builder->where('StackRef', '1')->where('sendtosite', 'بله');
+        $builder->whereNotIn('StackRef', ['2', '3']);
     }
 }
