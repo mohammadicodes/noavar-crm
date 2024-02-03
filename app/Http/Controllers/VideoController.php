@@ -61,6 +61,16 @@ class VideoController extends Controller
         return $this->_returnErrorJson('پارامتر های ارسالی اشتباه می باشد');
     }
 
+    public function logVideoPermissionType( $type,$user_id, $class_id, $application_id, $video_name, $video_token, $duration = 0 ) {
+        if($type === 'online'){
+            return $this->_videoWatchOnline($user_id, $class_id, $application_id, $video_name, $video_token, $duration);
+        }
+        if($type === 'downloaded'){
+            return $this->_videoDownloaded($user_id, $class_id, $application_id, $video_name, $video_token, $duration);
+        }
+        return false;
+    }
+
     private function _videoDownloaded($user_id, $class_id, $application_id, $video_name, $video_token, $duration = 0)
     {
         $videoDownloaded = new VideoDownloaded();
