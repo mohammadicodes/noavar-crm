@@ -342,10 +342,10 @@ Route::group( [
                                 // درخواست بررسی مجوز مشاهده فایل برای یکی از ویدیوهای یک کاربر
                                 // https://npub.ir/FAQ/?207
                                 // users/{userID}/videos/{videoToken}/requestFilePermission
-                                Route::post( '/requestFilePermission', function ( Request $request, $userID, $videoToken ) {
+                                Route::post( '/requestFilePermissionOld', function ( Request $request, $userID, $videoToken ) {
                                     require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/videos/request-file-permission/get.php" );
                                 } );
-                                Route::post( '/requestFilePermissionDev', function ( Request $request, $userID, $videoToken ) {
+                                Route::post( '/requestFilePermission', function ( Request $request, $userID, $videoToken ) {
                                     if ( $request->has( 'os' ) && $request->has( 'type' ) ) {
                                         $application_id = null;
                                         if ( $request->os == 'android' ) {
