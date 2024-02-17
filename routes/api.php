@@ -621,6 +621,11 @@ Route::group( [
                                 'player_download_link'
                             ] )->name( 'windows-player-download-link' );
 
+                            Route::any( 'getProductId', [
+                                Noavarpub\Crm\UpdateChecker::class,
+                                'get_product_id'
+                            ] )->name( 'windows-get-product-id' );
+
                             // گرفتن لیست تمام ورژن های نرم افزار ویندوز
                             // https://npub.ir/FAQ/?342
                             // apps/versionControl/updater/windows/getListOfAllVersions
