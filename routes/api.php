@@ -620,11 +620,21 @@ Route::group( [
                                 Noavarpub\Crm\UpdateChecker::class,
                                 'player_download_link'
                             ] )->name( 'windows-player-download-link' );
-
+                            // گرفتن اطلاعاتی مثل product-id و registery_node
+                            // https://npub.ir/FAQ/?525
+                            // apps/versionControl/updater/windows/getProductId
                             Route::any( 'getProductId', [
                                 Noavarpub\Crm\UpdateChecker::class,
                                 'get_product_id'
                             ] )->name( 'windows-get-product-id' );
+
+                            // گرفتن لینک دانلود نسخه installer نرم‌افزار
+                            // https://npub.ir/FAQ/?526
+                            // apps/versionControl/updater/windows/getInstallerDownloadLink
+                            Route::any( 'getInstallerDownloadLink', [
+                                Noavarpub\Crm\UpdateChecker::class,
+                                'installer_download_link'
+                            ] )->name( 'windows-installer-download-link' );
 
                             // گرفتن لیست تمام ورژن های نرم افزار ویندوز
                             // https://npub.ir/FAQ/?342
