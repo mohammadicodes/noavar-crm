@@ -5,13 +5,137 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Application\VideoDownloaded;
 use App\Models\Application\VideoWatchOnline;
+use Illuminate\Support\Facades\DB;
 
 class VideoController extends Controller
 {
     public const ANDROID = 1;
     public const WINDOWS = 2;
+    
+    public const DEVICE_TYPE = [
+        1 => self::ANDROID,
+        2 => self::WINDOWS
+    ];
 
     public function __construct(){}
+    
+    public function androidVideoTimeloged(Request $request) {
+        $user_id = $request->get('user_id', 1);
+        $timesArray = $request->get('times');
+        $deviceType = (int)$request->get('device_type', 1);
+    
+        try {
+            DB::beginTransaction();
+    
+            $videoLogs = [];
+            $videoDurations = [];
+            foreach ($timesArray as $item) {
+                $videoDurations[$item['videoToken']] = $item['duration'];
+                $videoLogs[$item['videoToken']][] = [
+                    'start' => $item['startMinuteInMillSecond'],
+                    'end' => $item['endMinuteInMilliSecond'],
+                ];
+            }
+    
+            foreach ($videoLogs as $videoToken => $newIntervals) {
+                $duration = $videoDurations[$videoToken];
+                $existing = DB::table('video__time_save')
+                    ->where('user_id', $user_id)
+                    ->where('videoToken', $videoToken)
+                    ->where('device_type', $deviceType)
+                    ->get(['startMinuteinMillSecond as start', 'endMinuteInMilliSecond as end'])
+                    ->toArray();
+    
+                $all = array_merge($existing, $newIntervals);
+    
+                $intervals = array_map(function ($row) {
+                    return (array) $row;
+                }, $all);
+    
+                usort($intervals, function($a, $b) {
+                    return $a['start'] <=> $b['start'];
+                });
+                $merged = [];
+    
+                foreach ($intervals as $i) {
+                    if (empty($merged)) {
+                        $merged[] = [$i['start'], $i['end']];
+                    } else {
+                        $last = &$merged[count($merged) - 1];
+                        if ($i['start'] <= $last[1]) {
+                            $last[1] = max($last[1], $i['end']);
+                        } else {
+                            $merged[] = [$i['start'], $i['end']];
+                        }
+                    }
+                }
+    
+                DB::table('video__time_save')
+                    ->where('user_id', $user_id)
+                    ->where('videoToken', $videoToken)
+                    ->where('device_type', $deviceType)
+                    ->delete();
+    
+                foreach ($merged as $items) {
+                    $start = $items[0];
+                    $end = $items[1];
+                    
+                    DB::table('video__time_save')->insert([
+                        'device_type' => $deviceType,
+                        'videoToken' => $videoToken,
+                        'duration' => $duration,
+                        'startMinuteinMillSecond' => $start,
+                        'endMinuteInMilliSecond' => $end,
+                        'user_id' => $user_id,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                }
+    
+                $timeSeen = array_sum(array_map(function($m) {
+                    return $m[1] - $m[0];
+                }, $merged));
+    
+                $percentage = $duration > 0 ? min(100, round(($timeSeen / $duration) * 100, 2)) : 0;
+    
+                DB::table('video__time_calculated')
+                    ->updateOrInsert(
+                        [
+                            'user_id' => $user_id,
+                            'videoToken' => $videoToken,
+                            'device_type' => $deviceType,
+                        ],
+                        [
+                            'video_time' => $duration,
+                            'time_seen' => $timeSeen,
+                            'percentage' => $percentage,
+                            'updated_at' => now(),
+                            'created_at' => now(), // فقط در صورت درج جدید اثر دارد
+                        ]
+                    );
+            }
+    
+            DB::commit();
+    
+            return response()->json([
+                "result" => null,
+                "msg" => "داده‌ها با موفقیت ذخیره و محاسبه شدند",
+                "code" => 200,
+                "status" => true,
+                "token" => null
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            
+            return response()->json([
+                "result" => null,
+                "msg" => 'Error: ' . $e->getMessage() . ' - File :' . $e->getFile() . ' - line : ' . $e->getLine(),
+                "code" => 500,
+                "status" => false,
+                "token" => null
+            ]);
+        }
+    }
 
     public function androidVideoDownloaded(Request $request)
     {
@@ -120,5 +244,7 @@ class VideoController extends Controller
             "token" => null,
         ];
     }
+    
+    
 
 }

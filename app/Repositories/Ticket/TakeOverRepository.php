@@ -3,7 +3,7 @@
 namespace App\Repositories\Ticket;
 use App\Queries\Ticket\TakeOverQuery;
 
-Class TakeOverRepository
+class TakeOverRepository
 {
    private $TakeOverQuery;
 
@@ -25,5 +25,10 @@ Class TakeOverRepository
     public function findByTicketId($id)
     {
         return $this->TakeOverQuery->findByTicketId($id);
+    }
+    
+    public function insertTakeOver($data_array)
+    {
+        return $this->TakeOverQuery->insertTakeOver($data_array);
     }
 }

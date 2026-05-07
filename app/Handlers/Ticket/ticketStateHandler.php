@@ -6,7 +6,7 @@ use App\Commands\Ticket\ticketStateCreateCommand;
 use App\Commands\Ticket\ticketStateUpdateCommand;
 use App\Commands\Ticket\ticketStateDeleteCommand;
 
-Class ticketStateHandler
+class ticketStateHandler
 {
 
     public static function create(ticketStateCreateCommand $command) {

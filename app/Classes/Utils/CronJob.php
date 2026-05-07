@@ -3,6 +3,24 @@ namespace Utils;
 
 class CronJobs
 {
+    public function forceFilePutContents($filepath, $message)
+    {
+        $filepath = str_replace('|','-',$filepath);
+        try {
+            $isInFolder = preg_match("/^(.*)\/([^\/]+)$/", $filepath, $filepathMatches);
+            if ($isInFolder) {
+                $folderName = $filepathMatches[1];
+                $fileName = $filepathMatches[2];
+                if (!is_dir($folderName)) {
+                    mkdir($folderName, 0777, true);
+                }
+            }
+            return file_put_contents($filepath, $message);
+        } catch (\Exception $e) {
+            return "ERR: error writing '$message' to '$filepath', " . $e->getMessage();
+        }
+    }
+    
     public function getCronjobsTasksListDir() {
         return $_SERVER["DOCUMENT_ROOT"] . "/storage/tasks/cronjobs/list/";
     }
@@ -47,6 +65,6 @@ class CronJobs
             ".txt";
         // for example: "/home/noavar/webapps/noavar/alisol_plugins/cronjobs/core/job-2021110119560916357840916235-kavenegar-low-0(running_hour_range-0-23-).txt"
 
-        forceFilePutContents($cron_file_full_path, $url);
+        return $this->forceFilePutContents($cron_file_full_path, $url);
     }
 }

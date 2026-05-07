@@ -227,4 +227,25 @@ if (!function_exists('custom_helpers_defined')) {
             return trans($key, $replace, $locale);
         }
     }
+    
+    
+    function mergeIntervals($intervals) {
+        if (empty($intervals)) return [];
+
+        usort($intervals, function ($a, $b) {
+            return $a[0] <=> $b[0];
+        });
+
+        $merged = [$intervals[0]];
+        foreach ($intervals as $i => $current) {
+            $last = &$merged[count($merged) - 1];
+            if ($current[0] <= $last[1]) {
+                $last[1] = max($last[1], $current[1]);
+            } else {
+                $merged[] = $current;
+            }
+        }
+
+        return $merged;
+    }
 }

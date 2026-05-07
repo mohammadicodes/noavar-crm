@@ -19,7 +19,7 @@ use App\Repositories\Ticket\CommentRepository;
 class Database
 {
 
-	protected $connection;
+	public $connection;
 	protected $query;
 	protected $show_errors = true;
 	protected $query_closed = true;
@@ -61,7 +61,7 @@ class Database
 
 	public function connection()
 	{
-		$this->connection = new \mysqli(db_host, db_user, db_pass, db_name);
+        $this->connection = new \mysqli(db_host, db_user,db_pass, db_name);
 	}
 
 	public function filter_value($val)
@@ -853,7 +853,7 @@ class Database
 	{
 		$ResponseRepository = app(ResponseRepository::class);
 		$data = $ResponseRepository->getLastResponse($tid);
-		
+
 		return $data ? $data->toArray() : null;
 	}
 
@@ -870,10 +870,23 @@ class Database
 		return $ResponseRepository->findById($rid)->toArray() ?? null;
 	}
 
+	public function GetCountResponseTicket($tid)
+	{
+		$ResponseRepository = app(ResponseRepository::class);
+		return $ResponseRepository->getCountTicketResponsesByTicketId($tid);
+	}
+
 	public function deleteResponseTicket($rid)
 	{
 		$ResponseRepository = app(ResponseRepository::class);
 		return $ResponseRepository->deleteResponseTicket($rid);
+	}
+
+	public function deleteTicket($tid)
+	{
+        $TicketUpdateCommand = new \App\Commands\TicketUpdateCommand();
+        $TicketUpdateCommand->id = $tid;
+		return \App\Handlers\TicketCommandHandler::ticketDelete($TicketUpdateCommand);
 	}
 
 	public function GetResponse($tid)
@@ -962,7 +975,7 @@ class Database
 
 		$userTitle = $this->GetUserTitle($user_id);
 		if ($userTitle) {
-			$this->sendSmsForOperators($state_id, $tid, "تیکت جدید به اقای/خانم $userTitle ارجاع شده است", false);
+			$this->sendSmsForOperators($state_id, $tid, "تیکت زیر به $userTitle ارجاع شده است: \nhttps://npub.ir/tk/?tid=".$tid."", false);
 		}
 
 		$thisUser = $this->GetUser($user_id);
@@ -1220,10 +1233,16 @@ class Database
 		});
 	}
 
-	public function forwardTicketToManagmentWhenReplayAfter24Hours()
+	public function forwardTicketToManagmentWhenReplayAfter24Hours($forceRun = false)
 	{
+	    if( $forceRun === false ){
+	        return true;
+	    }
+
 		$ResponseRepository = app(ResponseRepository::class);
 		$responseAfter24To48Hours = $ResponseRepository->getResponseAfter24Hours();
+
+        // var_dump(count($responseAfter24To48Hours));exit;
 
 		foreach ($responseAfter24To48Hours as $row) {
 			$response_id = $row->id;
@@ -1241,7 +1260,11 @@ class Database
 			\App\Handlers\Ticket\ForwardHandler::create($ForwardCreateCommand);
 
 			$html = "در بازه زمانی 24 ساعت گذشته تیکت شماره <a target='_blank' href='/projects/ticket/show-ticket.php?Show_Ticket=$ticket_id&showResponse=$response_id'>$ticket_id</a> ، از سمت واحد $department ،هنوز پاسخ داده شده . لطفا بررسی نمایید<br>";
-			$this->addTicketForAdmin("دیر پاسخ دادن تیکت $ticket_id", $html, $user_id, 1, 1);
+			$ticketTitle = "دیر پاسخ دادن تیکت $ticket_id";
+
+// 			echo $ticketTitle.'<br>';
+
+			$this->addTicketForAdmin($ticketTitle, $html, $user_id, 1, 1);
 		}
 	}
 

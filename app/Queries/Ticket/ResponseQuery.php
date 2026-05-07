@@ -15,8 +15,22 @@ class ResponseQuery
         return Response::find($id);
     }
 
-    public function getLastResponse($tid)
+    public function getLastResponse($tid, $skipSystemMessages = false)
     {
+        if( $skipSystemMessages === true ){
+
+            $lastResponse = Response::where('ticket_id', $tid)
+            ->where('answer', 'not like', '%":"%')
+            ->where('answer', 'not like', '%&quot;:&quot;%')
+            ->orderBy('id', 'desc')->first();
+
+            if( $lastResponse === null ){
+                return $this->getLastResponse($tid);
+            }
+
+            return $lastResponse;
+        }
+
         return Response::where('ticket_id', $tid)->orderBy('id', 'desc')->first();
     }
 
@@ -30,18 +44,23 @@ class ResponseQuery
         return Response::destroy((array) $rid);
     }
 
+    public function countTicketResponsesByTicketId($tid)
+    {
+        return Response::query()->where('ticket_id', $tid)->count();
+    }
+
     public function getResponseAfter24Hours()
     {
         return \DB::select("SELECT * FROM ti_response r
-        WHERE r.`date` BETWEEN DATE_SUB(NOW(), INTERVAL 48 HOUR) AND DATE_SUB(NOW(), INTERVAL 24 HOUR) 
+        WHERE r.`date` BETWEEN DATE_SUB(NOW(), INTERVAL 48 HOUR) AND DATE_SUB(NOW(), INTERVAL 24 HOUR)
         AND r.`answer` NOT LIKE '{%'
         AND r.`deleted_at` IS NULL
-        AND EXISTS(SELECT t.user_id from ti_ticket t WHERE t.ticket_status = 'Pending Review' and t.isLateResponse = 0)
+        AND EXISTS(SELECT t.user_id from ti_ticket t WHERE t.ticket_status = 'Pending Review' and t.isLateResponse = 0 and t.id = r.ticket_id)
         AND NOT EXISTS(SELECT f.response_id from ti_tickets_forward f WHERE r.ticket_id = f.ticket_id)
         AND NOT EXISTS(SELECT ts.id from ti_ticket_state ts WHERE ts.ticket_id = r.ticket_id AND ts.completed_state_id = 3)
         GROUP BY r.ticket_id
-        ORDER BY r.`date`;"); 
-    } 
+        ORDER BY r.`date`;");
+    }
 
     public function countResponses($department_id, $closed)
     {
@@ -67,15 +86,15 @@ class ResponseQuery
         // from_user as ti_users.fn, ' ', ti_users.ln
         return \DB::table('ti_response')
             ->select(
-                'ti_response.id',
-                'ti_response.ticket_id',
-                'ti_response.date',
-                'ti_response.from_user_id',
-                'ti_response.answer',
-                'ti_response.deleted_at',
-                'state_from.title AS from_state',
-                'state_to.title AS to_state',
-                'ti_response.rate',
+                'ti_response.id'
+                ,'ti_response.ticket_id'
+                ,'ti_response.date'
+                ,'ti_response.from_user_id'
+                ,'ti_response.answer'
+                ,'ti_response.deleted_at'
+                ,'state_from.title AS from_state'
+                ,'state_to.title AS to_state'
+                ,'ti_response.rate'
             )
             ->join('ti_state AS state_from', 'ti_response.from_state', '=', 'state_from.id')
             ->join('ti_state AS state_to', 'ti_response.to_state', '=', 'state_to.id')
@@ -111,9 +130,9 @@ class ResponseQuery
             INNER JOIN ti_category ON ti_ticket.category_id = ti_category.id
             INNER JOIN ti_ticket_state ON ti_ticket_state.next_state = ti_state.id
             INNER JOIN ti_response as ti_response2 ON ti_response2.id = (select respToSelect.id from ti_response as respToSelect where respToSelect.ticket_id = ti_ticket.id ORDER BY respToSelect.id DESC limit 1 )
-            INNER JOIN ti_state as ti_state2  ON ti_state2.id = ti_response2.to_state 
+            INNER JOIN ti_state as ti_state2  ON ti_state2.id = ti_response2.to_state
             WHERE ti_ticket.closed = ? AND
-                ti_state2.department_id IN (?) 
+                ti_state2.department_id IN (?)
             group by ti_response.ticket_id order by ti_ticket.id desc limit ?,? ", [$isClosed, join(',', (array) $department_id), $fromLimit, $perPage]);
     }
 
@@ -144,5 +163,16 @@ class ResponseQuery
                                     WHERE
                                         ti_state.department_id IN(?)
                                      group by ti_response.ticket_id", [join(',', (array) $department_id)]);
+    }
+    
+    public function insert($response_data_arr)
+    {
+        $response = new Response();
+        $response->fill($response_data_arr);
+        $response->save();
+        
+        $response_id = $response->id;
+        
+        return $response_id;
     }
 }

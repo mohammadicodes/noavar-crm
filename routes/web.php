@@ -15,6 +15,61 @@ Route::resource('/user', App\Http\Controllers\UserController::class);
 
 Route::get('/test', 'App\Http\Controllers\UserController@test');
 
+Route::get('/artisan', function () {
+    // فقط دستوراتی که خودمون مجاز می‌دونیم
+    $allowed_commands = [
+        'cache:clear',
+        'config:clear',
+        'config:cache',
+        'view:clear',
+        'route:clear',
+        'route:cache',
+        'optimize:clear',
+        // 'storage:link',
+        // 'make:middleware AccessTokenValidation',
+        'optimize',
+    ];
+    return response(['result'=>compact('allowed_commands')]);
+});
+
+Route::get('/artisan/{command}', function ($command) {
+    // در صورت نیاز decode کردن
+    $command = urldecode($command);
+    $allowed_commands = [
+        'cache:clear',
+        'config:clear',
+        'config:cache',
+        'view:clear',
+        'route:clear',
+        'route:cache',
+        'optimize:clear',
+        // 'make:middleware AccessTokenValidation',
+        // 'storage:link',
+        'optimize',
+    ];
+    
+    if (!in_array($command, $allowed_commands)) {
+        abort(403, 'این دستور مجاز نیست.');
+    }
+    
+    if (app()->environment() !== 'local') {
+        abort(403, 'Not allowed in production!');
+    }
+    try {
+        $exitCode = Artisan::call($command);
+        return  response(['result'=>array_filter(explode(PHP_EOL,Artisan::output()),'trim'),'exitCode'=>$exitCode]);
+    } catch (\Exception $e) {
+        return response($e->getMessage());
+    }
+});
+
+
+// Route::get('/clear-cache', function() {
+//     $exitCode = Artisan::call('optimize:clear');
+//     dd('optimize cleared');
+//     // return what you want
+// });
+
 Route::get('logout', 'App\Http\Controllers\UserController@logout')->name('logout');
 
 Route::get('/mainWebsite', 'App\Http\Controllers\HomeController@index')->name('mainWebsite');

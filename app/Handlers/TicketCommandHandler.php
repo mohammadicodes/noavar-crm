@@ -24,6 +24,13 @@ class TicketCommandHandler
         return $ticket->save();
     }
 
+    public static function ticketDelete(TicketUpdateCommand $command)
+    {
+        $ticket = Ticket::find($command->id);
+        $ticket->deleted = 1;
+        return $ticket->save();
+    }
+
     public static function updateTicketVisited(TicketUpdateCommand $command, $isVisited = true)
     {
         $ticket = Ticket::find($command->id);

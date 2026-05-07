@@ -6,7 +6,7 @@ use App\Commands\Ticket\ResponseCreateCommand;
 use App\Commands\Ticket\ResponseUpdateCommand;
 use App\Commands\Ticket\ResponseDeleteCommand;
 
-Class ResponseHandler
+class ResponseHandler
 {
 
 

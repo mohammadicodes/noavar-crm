@@ -2,7 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
+use IranIPRange\IranIPRange;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -33,6 +33,8 @@ Route::group( [
         'middleware' => [
             'api.json.response',
             'api.request.info.requests',
+            'api.check.ip.iran',
+            'api.validate.token'
         ]
     ], function () {
 
@@ -104,15 +106,36 @@ Route::group( [
                         // تیکت (ticket)
                         Route::group( [ 'prefix' => '/tickets' ], function () {
 
-                            // لیست تیکت‌های کاربر
+                            // دریافت لیست تمام تیکت‌های یک کاربر
                             // https://npub.ir/FAQ/?419
                             // users/{userID}/tickets/all
                             Route::post( '/all', [ \App\Http\Controllers\TicketController::class, 'all' ] )->name( 'api-tickets-all' );
+                            
+                            //(this is api for listing all tickets according to user's role and ID)
+                            
 
-                            // ثبت تیکت
+                            // دریافت لیست تیکت‌های خوانده نشده یک کاربر
+                            // https://npub.ir/FAQ/?601
+                            // users/{userID}/tickets/unreads
+                            Route::post( '/unreads', function ( Request $request ) {
+                                require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/userID/tickets/unreads/get.php" );
+                            } );
+
+                            // نشانه‌گذاری تمام تیکت‌ها بعنوان خوانده‌شده برای یک کاربر
+                            // https://npub.ir/FAQ/?602
+                            // users/{userID}/tickets/markAllAsRead
+                            Route::post( '/markAllAsRead', function ( Request $request ) {
+                                require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/userID/tickets/markAllAsRead/get.php" );
+                            } );
+
+                            // ثبت تیکت جدید توسط یک کاربر
                             // https://npub.ir/FAQ/?404
                             // users/{userID}/tickets/insert
                             Route::post( '/insert', [ \App\Http\Controllers\TicketController::class, 'insert' ] )->name( 'api-ticket-insert' );
+
+
+
+
                         } );
 
                         // احراز هویت و گرفتن مجوزهای کاربر لاگین شده (auth)
@@ -142,7 +165,7 @@ Route::group( [
                                     $params['ip']      = input( 'ip', request_p()->getIp() );
 
                                     ( new Noavarpub\Crm\Users() )->user_permissions( $params );
-                                } )->name( 'api-current-user-orders' );
+                                } )->name( 'api-current-crm-user-permissions' );
 
                             } );
 
@@ -194,8 +217,13 @@ Route::group( [
 
                                 // گرفتن "مشخصات کلی" تمام کتاب های الکترونیکی کاربر
                                 // https://npub.ir/FAQ/?291
-                                // users/{userID}/ebooks/{ebookID}/general
+                                // users/{userID}/ebooks/all/general
                                 Route::post( '/general', function ( Request $request, $userID ) {
+                                    
+                                    if( !isset($_GET['dev']) && !isset($_GET['open_ebooks']) ){
+                                        return null;
+                                    }
+                                    
                                     require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getAllEbooks/ForSpecificUser/get.php" );
                                 } );
 
@@ -206,18 +234,21 @@ Route::group( [
 
                                 // گرفتن "مشخصات کلی" یکی از کتاب الکترونیکی یک کاربر
                                 // https://npub.ir/FAQ/?292
+                                // users/{userID}/ebooks/{ebookID}/general
                                 Route::post( '/general', function ( Request $request, $userID, $ebookID ) {
                                     require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/general/get.php" );
                                 } );
 
                                 // گرفتن "فهرست" یکی از کتاب الکترونیکی یک کاربر
                                 // https://npub.ir/FAQ/?293
+                                // users/{userID}/ebooks/{ebookID}/toc
                                 Route::post( '/toc', function ( Request $request, $userID, $ebookID ) {
                                     require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/toc/get.php" );
                                 } );
 
                                 // گرفتن "نتایج جستجو" در یکی از کتاب الکترونیکی یک کاربر
                                 // https://npub.ir/FAQ/?295
+                                // users/{userID}/ebooks/{ebookID}/search
                                 Route::post( '/search', function ( Request $request, $userID, $ebookID ) {
                                     require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/search/get.php" );
                                 } );
@@ -226,7 +257,13 @@ Route::group( [
 
                                     // گرفتن "فایل" یکی از کتاب های الکترونیکی یک کاربر
                                     // https://npub.ir/FAQ/?445
+                                    // users/{userID}/ebooks/{ebookID}/file
                                     Route::post( '/getDownloadInfo', function ( Request $request, $userID, $ebookID ) {
+                                        
+                                        if( !isset($_GET['dev']) && !isset($_GET['open_ebooks']) ){
+                                            return null;
+                                        }
+                                        
                                         require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/file/get.php" );
                                     } );
 
@@ -240,6 +277,7 @@ Route::group( [
 
                                         // گرفتن "محتوای یکی از صفحات" یکی از کتاب الکترونیکی یک کاربر
                                         // https://npub.ir/FAQ/?294
+                                        // users/{userID}/ebooks/{ebookID}/pages/{pageID}/imageContent
                                         Route::post( '/imageContent', function ( Request $request, $userID, $ebookID, $pageID ) {
                                             require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/page/get.php" );
                                         } );
@@ -253,18 +291,21 @@ Route::group( [
 
                                     // گرفتن "شخصی سازی های کاربر" یکی از کتاب الکترونیکی کاربر
                                     // https://npub.ir/FAQ/?296
+                                    // users/{userID}/ebooks/{ebookID}/userCustomizations/get
                                     Route::post( '/get', function ( Request $request, $userID, $ebookID ) {
                                         require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/getEbookDetails/ForSpecificUser/usermetas/get.php" );
                                     } );
 
                                     // ست کردن "شخصی سازی کاربر" برای یکی از کتاب الکترونیکی کاربر
                                     // https://npub.ir/FAQ/?298
+                                    // users/{userID}/ebooks/{ebookID}/userCustomizations/set
                                     Route::post( '/set', function ( Request $request, $userID, $ebookID ) {
                                         require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/setEbookDetails/ForSpecificUser/usermetas/get.php" );
                                     } );
 
                                     // ست کردن (گروهی) "شخصی سازی کاربر" برای یکی از کتاب الکترونیکی کاربر
                                     // https://npub.ir/FAQ/?449
+                                    // users/{userID}/ebooks/{ebookID}/userCustomizations/bulkSet
                                     Route::post( '/bulkSet', function ( Request $request, $userID, $ebookID ) {
                                         require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/ebooks/setEbookDetails/ForSpecificUser/usermetas/bulk/get.php" );
                                     } );
@@ -407,6 +448,37 @@ Route::group( [
                                 Route::post( '/delete', [ \App\Http\Controllers\CourseController::class, 'delete_azmoon' ] );
                             } );
                         } );
+
+                        // فایل های دانلودی یک کاربر (downloads)
+                        Route::group( [ 'prefix' => '/downloads' ], function () {
+
+                            // تمام فایل های دانلودی یک کاربر (all)
+                            Route::group( [ 'prefix' => '/all' ], function () {
+
+                                // گرفتن "مشخصات کلی" تمام فایل های دانلودی کاربر
+                                // TODO: add faq link
+                                // users/{userID}/downloads/all/general
+                                Route::post( '/general', function ( Request $request, $userID ) {
+                                    require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/downloads/getAllDownloads/ForSpecificUser/get.php" );
+                                } );
+
+                            } );
+
+                        });
+                    } );
+                    
+                    Route::group( [ 'prefix' => '/profile' ], function () {
+
+                        // مشخصات پروفایل یک کاربر (details):
+                        Route::get( '/details', function (Request $request ) {
+                            // گرفتن مشخصات پروفایل یک کاربر
+                            // https://npub.ir/FAQ/?302
+                            // users/profile/details/get
+                            
+                            require_once( $_SERVER["DOCUMENT_ROOT"] . "/alisol_plugins/vafaei/api/users/details/get.php" );
+
+                        } );
+
                     } );
                 } );
             } );
@@ -443,6 +515,11 @@ Route::group( [
                             // ارسال لاگ نوتیفیکشن در اپلیکیشن اندروید
                             // apps/logs/normal/android/fcm/log
                             Route::post( '/fcm/log', [ \App\Http\Controllers\FcmController::class, 'fcmLog' ] );
+                            
+                            // ارسال لاگ ویدیو در اپلیکیشن اندروید
+                            // apps/logs/normal/android/time/video
+                            Route::post( '/time/video', [ \App\Http\Controllers\VideoController::class, 'androidVideoTimeloged' ] );
+
                         } );
 
                         // اپلیکیشن ویندوز (windows)
@@ -611,7 +688,7 @@ Route::group( [
                             // قسمت اصلی آپدیتر اپلیکیشن ویندوز
                             // https://npub.ir/FAQ/?311
                             // apps/versionControl/updater/windows/main
-                            Route::any( '/main', [ Noavarpub\Crm\UpdateChecker::class, 'check_user_update' ] )->name( 'api-check-update' );
+                            Route::any( '/main', [ Noavarpub\Crm\UpdateChecker::class, 'check_update' ] )->name( 'api-update-check' );
 
                             // گرفتن لینک دانلود پلیر وی ال سی اپلیکیشن ویندوز
                             // https://npub.ir/FAQ/?341
@@ -740,6 +817,22 @@ Route::group( [
 
                 } );
 
+                //(app-guide) راهنمای نرم‌افزار - فعلا ویندوز کاربرد داره
+                Route::group( [ 'prefix' => '/app-guide' ], function () {
+                    Route::group( ['prefix'=>'/windows'], function () {
+                        // $request->os = 'windows';
+                        request()->os = 'windows';
+                        Route::get( '/all', [ Noavarpub\Crm\ApplicationGuide::class, 'index' ] );
+                        Route::get( '/get/{id}', [ Noavarpub\Crm\ApplicationGuide::class, 'show' ] );
+                    } );
+                    Route::group( ['prefix'=>'/android'], function () {
+                        request()->os = 'android';
+                        
+                        Route::get( '/all', [ Noavarpub\Crm\ApplicationGuide::class, 'index' ] );
+                        Route::get( '/get/{id}', [ Noavarpub\Crm\ApplicationGuide::class, 'show' ] );
+                    } );
+                } );
+
             } );
 
         } );
@@ -781,7 +874,7 @@ Route::group( [
                                 $params['ip']      = input( 'ip', request_p()->getIp() );
 
                                 ( new Noavarpub\Crm\Users() )->user_permissions( $params );
-                            } )->name( 'api-current-user-orders' );
+                            } )->name( 'api-current-user-all-permissions' );
 
                         } );
 
@@ -791,6 +884,18 @@ Route::group( [
                 } );
 
             } );
+            
+            Route::group([
+                'middleware'=>[
+                    'api.check.ip.iran',
+                ]
+            ],function(){
+                Route::post('/test-ip',function(Request $request){
+                    $iran_ip_range = new IranIPRange();
+                    $ip_is_in_iran = $iran_ip_range->check_ip_is_in_iran( $request->ip());
+                    return ['ip'=>$request->ip(),'msg'=>'validated','ip_is_in_iran'=>$ip_is_in_iran];
+                });
+            });
         } );
 
     } );
@@ -835,3 +940,48 @@ Route::group( [
     } );
 
 } );
+
+
+Route::get( '/search-faq/{search_query}' , [\App\Http\Controllers\TicketController::class, 'search_frequently_asked_questions']);
+
+Route::get( '/faq-all' , [ \App\Http\Controllers\TicketController::class, 'get_all_faq' ]);
+
+Route::put( '/close-ticket/{id}' , [\App\Http\Controllers\TicketController::class, 'closeTicker']);
+
+Route::post( '/add-ticket' , [\App\Http\Controllers\TicketController::class, 'insert_ticket']);
+
+Route::put( '/change-to-user-visited/{id}' , [App\Http\Controllers\TicketController::class, 'changeToUserVisited']);
+
+//Route::get( '/ticket-list-test' , [ \App\Http\Controllers\TicketController::class, 'ticketListTest' ]);
+
+Route::group(['middleware' => 'api.accessToken.validation'], function() {
+    
+    Route::post('/add-response/{id}', [App\Http\Controllers\TicketController::class , 'addResponse']);
+    
+    Route::delete( '/delete-response/{id}' , [App\Http\Controllers\TicketController::class, 'deleteResponse']);
+    
+    Route::post( '/update-response/{id}' , [App\Http\Controllers\TicketController::class, 'updateResponse']);
+    
+    Route::post( '/add-ticket-rate/{id}' , [\App\Http\Controllers\TicketController::class , 'rateTicket']);
+
+    Route::post( '/add-responses-rate/{id}' , [\App\Http\Controllers\TicketController::class , 'rateResponse']);
+    
+    Route::get( '/show-ticket/{id}' , [\App\Http\Controllers\TicketController::class , 'getTicket']);
+    
+    Route::put( '/accept-ticket/{id}' , [App\Http\Controllers\TicketController::class, 'acceptTicket']);
+    
+    Route::put( '/mark-ticket/{id}' , [App\Http\Controllers\TicketController::class , 'markTicket']);
+    
+    Route::post( '/add-ticket-comment/{id}' , [App\Http\Controllers\TicketController::class , 'addTicketComment']);
+    
+    Route::post( '/change-ticket-department/{id}' , [App\Http\Controllers\TicketController::class , 'changeTicketDepartment']);
+    
+    Route::post( '/forward-to-user/{id}' , [App\Http\Controllers\TicketController::class , 'forwardTicketToUser']);
+    
+    Route::get( '/get-users-is-forward' , [App\Http\Controllers\TicketController::class , 'GetUsersIsForward']);
+    
+    Route::get( '/tickets-all' , [\App\Http\Controllers\TicketController::class, 'ticketList' ]);
+    
+    Route::get( '/show-ticket-test/{id}' , [App\Http\Controllers\TicketController::class, 'showTicketTest' ]);
+    
+});

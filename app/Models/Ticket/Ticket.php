@@ -12,6 +12,7 @@ class Ticket extends Model
     protected $table = 'ticket';
     protected $primaryKey = 'id';
     public $timestamps = false;
+    
     protected $fillable = [
         'id',
         'user_id',

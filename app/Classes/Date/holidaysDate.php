@@ -6,7 +6,7 @@ use App\Date\Jdf;
 class holidaysDate
 {
     private static $instance;
-    private $path = '/alisol_plugins/taqvim/holidaysForAllYears/1402.txt';
+    private $path;
     public $textFile = null;
     public $jdf = null;
 
@@ -21,8 +21,14 @@ class holidaysDate
 
     public function __construct()
     {
-        $this->textFile = file_get_contents($_SERVER['DOCUMENT_ROOT'] . $this->path);
         $this->jdf = new Jdf();
+        $this->path = $_SERVER['DOCUMENT_ROOT'] . '/alisol_plugins/taqvim/holidaysForAllYears/'. $this->jdf->jdate('Y', '', '', 'en') .'.txt';
+        
+        $this->textFile = "";
+        if( file_exists($this->path) === true ){
+            $this->textFile = file_get_contents($this->path);
+        }
+        
     }
 
     public function today(): bool

@@ -746,7 +746,7 @@ device_name: ' . $device_name . '
 				// $jdf = new \App\Date\Jdf();
 				// $currentDayOfWeek = $jdf->jdate('N', '', 'Asia/Tehran', 'en');
 				// $currentHour = $jdf->jdate('H', '', 'Asia/Tehran', 'en');
-	
+
 				// $holidaysDate = new \App\Date\holidaysDate();
 				// if (
 				// 	($holidaysDate->today()) ||
@@ -882,17 +882,19 @@ device_name: ' . $device_name . '
 		$status = $params['status'] ?? $params['type'] ?? 1;
 		$ticket_link = "https://npub.ir/tk/?tid=$ticket_id"; //&cid=$category_id
 		;
-		$tokens = [];
+		$tokens = ['token10'=>'ثبت‌گردید'];
 		$this->logMessage('sendTicketMessage params : ' . json_encode($params, 256 | 64));
 		$template = 'ticket';
+		$token = '.';
 		switch ($status) {
 			default:
 			case 1:
-				$token = 'ثبت‌گردید';
+				$token = '.';
+				$tokens = ['token10'=>'ثبت‌گردید'];
 				break;
 			case 2:
-				$token = "پاسخ‌داده‌شد";
-				$tokens = ["token2" => $ticket_link];
+				$token = $ticket_link;
+				$tokens = ["token10" => "پاسخ‌داده‌شد"];
 				break;
 			case 3:
 				$template = 'ticketAssign2user';
@@ -900,7 +902,7 @@ device_name: ' . $device_name . '
 				$tokens = ["token10" => "استاد"];
 				break;
 			case 4:
-				$token = 'درحال‌بررسی‌می‌باشد';
+				$tokens = ['token10'=>'درحال‌بررسی‌می‌باشد'];
 				break;
 			case 5:
 				$template = 'submited2';
@@ -929,7 +931,9 @@ device_name: ' . $device_name . '
 		}
 		if ($mobile) {
 			$url = $kavenegar->sendByTemplate($mobile, $template, $token, $tokens, 10, true);
-			$this->CronJobs->createTaskWithURL('support', $url, 'high', $support_sms_start, $support_sms_end);
+// 			file_put_contents(dirname(__FILE__).'/Kavenegar-url.log',$url.PHP_EOL,FILE_APPEND);
+			$task = $this->CronJobs->createTaskWithURL('ticketSupport', $url, 'high', $support_sms_start, $support_sms_end);
+// 			file_put_contents(dirname(__FILE__).'/Kavenegar-url.log',serialize($task).PHP_EOL,FILE_APPEND);
 			return $url;
 		}
 		$this->logMessage('mobile not found for function sendTicketMessage');
@@ -1313,6 +1317,7 @@ device_name: ' . $device_name . '
 		$result = [];
 
 		foreach ($grouped as $key => $row) {
+            $key = convertFaNumToEn($key);
 			$row = $row[0];
 			$thisText = $text;
 			foreach ($titles as $title => $index) {

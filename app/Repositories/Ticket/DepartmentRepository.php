@@ -28,5 +28,10 @@ class DepartmentRepository
     {
         return $this->DepartmentQuery->getTitleById($id);
     }
+    
+    public function getIdbyTitle($title)
+    {
+        return $this->DepartmentQuery->findByTitles($title);
+    }
 }
 

@@ -2,14 +2,20 @@
 
 namespace App\Repositories\NoavarOnline;
 use App\Queries\NoavarOnline\FaqQuery;
+use App\Repositories\Post\PostRepository;
+use Utils\OlListParser;
 
 Class FaqRepository
 {
-   private $FaqQuery;
+    private $FaqQuery;
+    private $PostRepository;
+    private $OlListParser;
 
-    public function __construct(FaqQuery $FaqQuery)
+    public function __construct(FaqQuery $FaqQuery , PostRepository $PostRepository, OlListParser $OlListParser)
     {
         $this->FaqQuery = $FaqQuery;
+        $this->PostRepository = $PostRepository;
+        $this->OlListParser = $OlListParser;
     }
 
     public function all()
@@ -37,7 +43,20 @@ Class FaqRepository
         return $this->FaqQuery->findByQuestionAndAnswer($q);
     }
 
-    public function regexpByQuestionAndAnswer($q){
+    public function regexpByQuestionAndAnswer($q)
+    {
         return $this->FaqQuery->regexpByQuestionAndAnswer($q);
     }
+    
+    public function getFaqTree()
+    {
+        $ol_list = $this->getPost(43437205)->post_content;
+        return $this->OlListParser->convertToArray($ol_list);
+    }
+    
+    public function getPost($id)
+	{
+		return $this->PostRepository->findById($id);
+	}
+
 }

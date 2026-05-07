@@ -17,6 +17,7 @@ class Kernel extends HttpKernel
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
         \Fruitcake\Cors\HandleCors::class,
+        \App\Http\Middleware\Cors::class,
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
@@ -68,5 +69,7 @@ class Kernel extends HttpKernel
 		'api.validate.token' => \App\Http\Middleware\ApiValidateToken::class,
         'api.save.access.logs' => \App\Http\Middleware\ApiSaveAccessLogs::class,
 		'api.save.error.logs' => \App\Http\Middleware\ApiSaveErrorLogs::class,
+		'api.check.ip.iran'=> \App\Http\Middleware\ApiCheckIpIran::class,
+		'api.accessToken.validation' => \App\Http\Middleware\AccessTokenValidation::class,
     ];
 }

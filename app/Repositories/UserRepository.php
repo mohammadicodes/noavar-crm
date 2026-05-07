@@ -3,20 +3,23 @@ namespace App\Repositories;
 
 use App\Queries\UserQuery;
 use App\Queries\Ticket\DepartmentQuery;
+use App\Repositories\Ticket\DepartmentRepository;
 use Illuminate\Support\Str;
 
 class UserRepository
 {
 
     private $UserQuery;
+    private $DepartmentRepository;
     public $Intermediary;
     public $User;
     public $UserMeta;
 
-    public function __construct(UserQuery $UserQuery)
+    public function __construct(UserQuery $UserQuery , DepartmentRepository $DepartmentRepository)
     {
         $this->UserQuery = $UserQuery;
         $this->Intermediary = \App\Intermediary::getInstance();
+        $this->DepartmentRepository = $DepartmentRepository;
     }
 
     public function all()
@@ -36,7 +39,10 @@ class UserRepository
     }
 
     public function setNewUser($user)
-    {
+    {if($user == NULL){
+        $user = $this->findById(203806);
+        // var_dump($user);exit();
+    }
         $this->User = $user;
         $this->UserMeta = $user->meta();
 
@@ -63,6 +69,11 @@ class UserRepository
         }
 
         $user = $this->findById($userID);
+        
+        if( isset($_GET['dev']) ){
+            var_dump(gettype($user));exit;
+        }
+        
         $capabilities = array_map(
             function ($item) {
                 return removeWordWithSuffix($item, '33');
@@ -148,4 +159,42 @@ class UserRepository
                 return redirect()->away($this->Intermediary->getHomePageLink())->send();
         });
     }
+    
+    public function checkUserHasAccessToApi($abilities_input, $redirectIfHasNotAccess , $userID , $debug = false)
+    {
+        $user = $this->findById($userID);
+        $user_capabilities = $this->get_capabilities($user, true);
+        $user_capabilities = array_keys($user_capabilities);
+        $intersection = array_intersect($abilities_input, $user_capabilities);
+        
+        if(!empty($intersection))
+        {
+            return true;
+        }else{
+            return false;
+        }
+    }
+    
+    public function checkUserCapabilities($user_id)
+    {
+        $user_departements_id = [];
+        $accessibleRolesArray = ['ticket_administrator','ticket_management','ticket_fanni','ticket_pakhsh','ticket_classes'];
+        $user = $this->findById($user_id);
+        $user_capabilities = $this->get_capabilities($user, true);
+        $user_capabilities = array_keys($user_capabilities);
+        $intersections = array_values(array_intersect($accessibleRolesArray, $user_capabilities));
+        $user_departements_info = $this->DepartmentRepository->getIdbyTitle($intersections);
+        
+        if(!empty($intersections))
+        {
+            foreach ($user_departements_info as $user_departement_info) {
+                $user_departements_id[] = $user_departement_info->id;
+            }
+        }else{
+            $user_departements_id = null;
+        }
+
+        return $user_departements_id;
+    }
+    
 }
